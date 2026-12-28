@@ -1,0 +1,45 @@
+name: mc-admin
+
+services:
+  mc-admin:
+    build: .
+    image: mc-admin:local
+    restart: unless-stopped
+    ports:
+      # Page d'administration : cette machine seulement, sauf si MCADMIN_WEB_BIND dit autre chose.
+      - "${MCADMIN_WEB_BIND:-127.0.0.1}:${MCADMIN_WEB_PORT:-8080}:8080"
+      # Jeu : ouvert à tous ceux qui peuvent joindre cette machine.
+      - "${MCADMIN_GAME_PUBLIC_PORT:-25565}:25565"
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      MCADMIN_PUBLIC_URL: ${MCADMIN_PUBLIC_URL:-}
+      MCADMIN_TRUSTED_PROXIES: ${MCADMIN_TRUSTED_PROXIES:-}
+      MCADMIN_GAME_ADDRESS: ${MCADMIN_GAME_ADDRESS:-localhost}
+      MCADMIN_MAX_RAM_GB: ${MCADMIN_MAX_RAM_GB:-}
+      MCADMIN_DEFAULT_RAM_GB: ${MCADMIN_DEFAULT_RAM_GB:-}
+      MCADMIN_MIN_FREE_GB: ${MCADMIN_MIN_FREE_GB:-}
+      MCADMIN_BACKUP_REMOTE: ${MCADMIN_BACKUP_REMOTE:-}
+      MCADMIN_NOTIFY_URL: ${MCADMIN_NOTIFY_URL:-}
+      CURSEFORGE_API_KEY: ${CURSEFORGE_API_KEY:-}
+      MCADMIN_OIDC_ISSUER: ${MCADMIN_OIDC_ISSUER:-}
+      MCADMIN_OIDC_CLIENT_ID: ${MCADMIN_OIDC_CLIENT_ID:-}
+      MCADMIN_OIDC_CLIENT_SECRET: ${MCADMIN_OIDC_CLIENT_SECRET:-}
+      MCADMIN_OIDC_SCOPES: ${MCADMIN_OIDC_SCOPES:-}
+      MCADMIN_OIDC_GROUPS_CLAIM: ${MCADMIN_OIDC_GROUPS_CLAIM:-}
+      MCADMIN_OIDC_LABEL: ${MCADMIN_OIDC_LABEL:-}
+      MCADMIN_OIDC_OWNER_GROUP: ${MCADMIN_OIDC_OWNER_GROUP:-}
+      MCADMIN_OIDC_ADMIN_GROUP: ${MCADMIN_OIDC_ADMIN_GROUP:-}
+      MCADMIN_OIDC_MEMBER_GROUP: ${MCADMIN_OIDC_MEMBER_GROUP:-}
+    volumes:
+      - data:/data
+    # Le conteneur n'a aucun droit spécial et ne voit pas Docker. Seuls /data et /tmp sont modifiables.
+    read_only: true
+    tmpfs:
+      - /tmp:exec,mode=1777,size=1g
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Le temps d'enregistrer un gros monde avant de s'arrêter.
+    stop_grace_period: 6m
+
+volumes:
+  data:

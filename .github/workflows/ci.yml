@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      accept_eula:
+        description: "Essai complet avec un vrai serveur. J'accepte la licence de Minecraft (https://aka.ms/MinecraftEULA)"
+        type: boolean
+        default: false
+      loader:
+        description: "Type de serveur pour l'essai complet"
+        type: choice
+        options: [vanilla, fabric, neoforge, forge, quilt]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer en suivant le README
+        run: |
+          docker compose up -d --build
+          for i in $(seq 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q)")" = healthy ] && break
+            sleep 1
+          done
+          docker compose ps
+          code=$(docker compose logs mc-admin | grep -oP "Code d'installation : \K\S+")
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          curl -fsS http://localhost:8080/setup | grep -q "Code d'installation"
+      - name: Droits du conteneur
+        run: |
+          docker compose exec -T mc-admin sh -c '
+            set -e
+            test "$(id -u)" = 1000
+            grep -q "^CapEff:.*0000000000000000$" /proc/self/status
+            grep -q "^NoNewPrivs:.*1$" /proc/self/status
+            ! touch /app/essai 2>/dev/null
+            test ! -e /var/run/docker.sock
+            tar --version | head -1; zstd --version; rclone version | head -1'
+      - name: Essai complet avec un vrai serveur Minecraft
+        if: ${{ inputs.accept_eula }}
+        env:
+          LOADER: ${{ inputs.loader }}
+        run: python3 tests/e2e.py --accept-eula --loader "$LOADER" --url http://localhost:8080 --code "$CODE"
+      - name: Arrêt propre
+        run: |
+          docker compose stop
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose ps -aq)")" = 0
+      - name: Journal
+        if: always()
+        run: docker compose logs --tail 200

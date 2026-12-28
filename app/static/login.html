@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Admin, connexion</title>
+<link rel="stylesheet" href="/entry.css">
+</head>
+<body>
+<main>
+  <h1>MC <span>ADMIN</span></h1>
+  <a class="btn" id="sso" href="/oidc/login" hidden></a>
+  <p class="or" id="or" hidden>ou avec un compte local</p>
+  <form id="f" hidden>
+    <label for="u">Nom de compte</label>
+    <input id="u" autocomplete="username" required>
+    <label for="p">Mot de passe</label>
+    <input id="p" type="password" autocomplete="current-password" required>
+    <button type="submit">Se connecter</button>
+  </form>
+  <p class="err" id="e" role="alert" hidden></p>
+  <p class="more" id="first" hidden><a href="/setup">Première installation</a></p>
+</main>
+<script type="application/json" id="info">{{INFO}}</script>
+<script>
+const $ = id => document.getElementById(id), info = JSON.parse($('info').textContent);
+const fail = t => { $('e').textContent = t; $('e').hidden = !t; };
+fail(info.error);
+if (info.oidc) { $('sso').textContent = info.oidc; $('sso').hidden = false; }
+$('f').hidden = !info.local;
+$('or').hidden = !(info.oidc && info.local);
+$('first').hidden = info.local;
+if (info.local && !info.oidc) $('u').focus();
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault(); fail('');
+  try {
+    const r = await fetch('/api/login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({user: $('u').value, password: $('p').value})});
+    const d = await r.json();
+    if (r.ok) location.href = '/'; else fail(d.error || 'Connexion impossible.');
+  } catch (e) { fail('MC Admin ne répond pas.'); }
+});
+</script>
+</body>
+</html>

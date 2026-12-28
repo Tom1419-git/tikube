@@ -1,0 +1,26 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0d1117;color:#e6edf3;
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:360px;background:#151b23;border:1px solid #303b49;border-radius:14px;padding:28px}
+main.wide{max-width:460px}
+h1{font-size:18px;letter-spacing:.12em;margin:0 0 16px}
+h1 span{color:#4ade80}
+p{margin:0 0 8px}
+label{display:block;font-size:14px;color:#b6c2cf;margin:16px 0 6px}
+input:not([type=checkbox]){width:100%;padding:11px 12px;border-radius:8px;border:1px solid #3d4a5a;background:#080c11;color:#e6edf3;font:inherit}
+button,.btn{display:block;width:100%;margin-top:20px;padding:12px;border-radius:8px;border:1px solid #1d7a3f;background:#14532d;
+  color:#dcfce7;font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+button:hover,.btn:hover{background:#17653a}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+a{color:#7ee2a0}
+.btn{color:#dcfce7}
+.hint{font-size:13px;color:#9aa7b5;margin:6px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;color:#e6edf3}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#22c55e}
+.err{color:#fca5a5;margin:16px 0 0}
+.or,.more{font-size:13px;color:#9aa7b5;margin:20px 0 0}
+[hidden]{display:none!important}
+code{font-size:12px;overflow-wrap:anywhere}
+@media (max-width:460px){main{padding:20px}}

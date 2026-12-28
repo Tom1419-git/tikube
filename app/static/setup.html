@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Admin, installation</title>
+<link rel="stylesheet" href="/entry.css">
+</head>
+<body>
+<main class="wide">
+  <h1>MC <span>ADMIN</span></h1>
+  <p>Bienvenue. Crée le compte propriétaire, celui qui a tous les droits.</p>
+  <form id="f">
+    <label for="c">Code d'installation</label>
+    <input id="c" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required autofocus>
+    <p class="hint">Il est affiché au démarrage. Avec Docker : <code>docker compose logs mc-admin</code></p>
+    <label for="u">Nom de compte</label>
+    <input id="u" autocomplete="username" maxlength="32" pattern="[A-Za-z0-9._\-]{2,32}"
+      title="2 à 32 lettres sans accent, chiffres, point, tiret ou _" required>
+    <label for="p">Mot de passe</label>
+    <input id="p" type="password" autocomplete="new-password" minlength="{{PASSWORD_MIN}}" required>
+    <p class="hint">{{PASSWORD_MIN}} caractères au moins.</p>
+    <label for="p2">Encore une fois</label>
+    <input id="p2" type="password" autocomplete="new-password" required>
+    <label for="m">Ton pseudo Minecraft (facultatif)</label>
+    <input id="m" autocomplete="off" spellcheck="false" maxlength="16" pattern="[A-Za-z0-9_]{2,16}"
+      title="2 à 16 lettres, chiffres ou _">
+    <p class="hint">Tu seras autorisé et opérateur sur chaque nouveau monde.</p>
+    <label class="check"><input type="checkbox" id="l">
+      <span>J'ai lu et j'accepte la <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener">licence de Minecraft (CLUF)</a>
+      de Mojang et Microsoft.</span></label>
+    <p class="hint">Sans cet accord, aucun monde ne peut être créé ni lancé. Tu peux aussi le donner plus tard.</p>
+    <button type="submit">Créer le compte</button>
+  </form>
+  <p class="err" id="e" role="alert" hidden></p>
+  <p class="more">Projet indépendant, ni approuvé par Mojang ou Microsoft, ni associé à eux.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fail = t => { $('e').textContent = t; $('e').hidden = !t; };
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault(); fail('');
+  if ($('p').value !== $('p2').value) return fail('Les deux mots de passe sont différents.');
+  const b = document.querySelector('button'); b.disabled = true;
+  try {
+    const r = await fetch('/api/setup', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({code: $('c').value, user: $('u').value, password: $('p').value, player: $('m').value, eula: $('l').checked})});
+    const d = await r.json();
+    if (r.ok) { if (d.note) alert(d.note); location.href = '/'; return; }
+    fail(d.error || 'Installation impossible.');
+  } catch (e) { fail('MC Admin ne répond pas.'); }
+  b.disabled = false;
+});
+</script>
+</body>
+</html>

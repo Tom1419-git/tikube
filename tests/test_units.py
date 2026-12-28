@@ -1,0 +1,142 @@
+"""Règles internes : mots de passe, sessions, planificateur, chemins, SSO. Aucun réseau, aucun serveur Minecraft."""
+import base64
+import datetime
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+TMP = tempfile.TemporaryDirectory()
+os.environ.update(MCADMIN_DATA=TMP.name, MCADMIN_PUBLIC_URL="https://mc.example.org", MCADMIN_OIDC_ISSUER="https://sso.example.org",
+                  MCADMIN_OIDC_CLIENT_ID="mc", MCADMIN_OIDC_ADMIN_GROUP="mc-admins", MCADMIN_OIDC_MEMBER_GROUP="mc-members")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+
+import accounts  # noqa: E402
+import app  # noqa: E402
+import config  # noqa: E402
+import mcengine as eng  # noqa: E402
+import modpacks as packs  # noqa: E402
+import oidc  # noqa: E402
+import scheduler  # noqa: E402
+import taskqueue as tq  # noqa: E402
+
+PW = "un-mot-de-passe"
+
+
+class Accounts(unittest.TestCase):
+    def setUp(self):
+        eng.ensure_dirs()
+        accounts.USERS_FILE.unlink(missing_ok=True)
+        accounts._fails.clear()
+
+    def test_first_install_needs_the_code(self):
+        with self.assertRaises(PermissionError):
+            accounts.create_first("AAAA-AAAA-AAAA", "alex", PW)
+        accounts.create_first(accounts.setup_code().lower().replace("-", " "), "alex", PW)
+        self.assertEqual(accounts.listing()[0]["role"], "owner")
+        with self.assertRaises(eng.JobError):
+            accounts.create_first(accounts.setup_code(), "steve", PW)
+
+    def test_password_is_hashed_and_checked(self):
+        accounts.add("Alex", PW, "owner")
+        self.assertNotIn(PW, accounts.USERS_FILE.read_text())
+        self.assertEqual(accounts.verify("alex", PW), "Alex")
+        self.assertIsNone(accounts.verify("alex", PW + "x"))
+        self.assertIsNone(accounts.verify("inconnu", PW))
+
+    def test_bad_accounts_refused(self):
+        for name, pw, role in (("a", PW, "member"), ("é" * 5, PW, "member"), ("alex", "court", "member"), ("alex", PW, "root")):
+            with self.assertRaises(eng.JobError):
+                accounts.add(name, pw, role)
+
+    def test_last_owner_stays(self):
+        accounts.add("alex", PW, "owner")
+        with self.assertRaises(eng.JobError):
+            accounts.remove("alex")
+        with self.assertRaises(eng.JobError):
+            accounts.set_role("alex", "member")
+
+    def test_sessions(self):
+        accounts.add("alex", PW, "owner")
+        accounts.add("steve", PW, "admin")
+        token, _ = accounts.open_session("steve")
+        self.assertNotIn(token, accounts.SESSIONS_FILE.read_text())
+        self.assertEqual(accounts.who(token)["role"], "admin")
+        accounts.set_role("steve", "member")
+        self.assertEqual(accounts.who(token)["role"], "member")
+        accounts.set_password("steve", PW + "2")
+        self.assertIsNone(accounts.who(token))
+        self.assertIsNone(accounts.who("faux"))
+
+    def test_too_many_failures(self):
+        for _ in range(accounts.MAX_FAILS):
+            self.assertFalse(accounts.blocked("192.0.2.1"))
+            accounts.failed("192.0.2.1")
+        self.assertTrue(accounts.blocked("192.0.2.1"))
+        self.assertFalse(accounts.blocked("192.0.2.2"))
+
+
+class Rules(unittest.TestCase):
+    def test_member_console(self):
+        self.assertTrue(app.console_allowed(False, "list"))
+        for cmd in ("op alex", "/op alex", "execute run op alex", "stop", "LIST; op alex", "minecraft:op alex"):
+            self.assertFalse(app.console_allowed(False, cmd), cmd)
+        self.assertTrue(app.console_allowed(True, "op alex"))
+
+    def test_only_world_folders_can_be_deleted(self):
+        packs._guard_dir(config.WORLDS / "essai")
+        for bad in ("/", "/etc", config.DATA, config.WORLDS, config.WORLDS / "a" / "b", config.WORLDS / ".." / "state",
+                    config.WORLDS / ".cache"):
+            with self.assertRaises(eng.JobError):
+                packs._guard_dir(bad)
+
+    def test_eula_required(self):
+        with self.assertRaises(eng.JobError):
+            eng.require_eula()
+
+    def test_settings_are_bounded(self):
+        s = tq.set_settings({"backup_every": "toujours", "backup_hour": 99, "backup_keep": 0, "warn_minutes": -3, "inconnu": 1})
+        self.assertEqual((s["backup_every"], s["backup_hour"], s["backup_keep"], s["warn_minutes"]), ("week", 23, 1, 0))
+        self.assertNotIn("inconnu", s)
+
+    def test_schedule(self):
+        now = datetime.datetime(2026, 1, 7, 12, 0)     # mercredi
+        week = scheduler.last_due({"backup_every": "week", "backup_day": 6, "backup_hour": 5}, now.timestamp())
+        self.assertEqual(datetime.datetime.fromtimestamp(week), datetime.datetime(2026, 1, 4, 5, 10))
+        same = scheduler.last_due({"backup_every": "week", "backup_day": 2, "backup_hour": 20}, now.timestamp())
+        self.assertEqual(datetime.datetime.fromtimestamp(same), datetime.datetime(2025, 12, 31, 20, 10))
+        day = scheduler.last_due({"backup_every": "day", "backup_day": 0, "backup_hour": 5}, now.timestamp())
+        self.assertEqual(datetime.datetime.fromtimestamp(day), datetime.datetime(2026, 1, 7, 5, 10))
+
+
+def token(**change):
+    claims = {"iss": "https://sso.example.org", "aud": "mc", "exp": time.time() + 60, "nonce": "n", "sub": "1"}
+    claims.update(change)
+    return "x.%s.x" % base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=").decode()
+
+
+class Sso(unittest.TestCase):
+    def test_claims(self):
+        self.assertEqual(oidc.check_claims(token(), "n")["sub"], "1")
+        self.assertTrue(oidc.check_claims(token(aud=["mc", "x"], azp="mc"), "n"))
+        for bad in ({"iss": "https://autre.example.org"}, {"aud": "autre"}, {"aud": ["mc", "x"]}, {"exp": 1}, {"exp": None},
+                    {"nonce": "autre"}, {"nonce": None}, {"sub": ""}):
+            with self.assertRaises(eng.JobError, msg=str(bad)):
+                oidc.check_claims(token(**bad), "n")
+
+    def test_groups(self):
+        self.assertEqual(oidc.role_of(["mc-members", "mc-admins"]), "admin")
+        self.assertEqual(oidc.role_of("mc-members"), "member")
+        for nobody in ([], None, ["autre"], [""]):       # le groupe propriétaire n'est pas réglé : "" ne doit rien donner
+            self.assertEqual(oidc.role_of(nobody), "")
+
+    def test_provider_must_be_https(self):
+        with self.assertRaises(eng.JobError):
+            oidc._https("http://sso.example.org/")
+
+
+if __name__ == "__main__":
+    unittest.main()
