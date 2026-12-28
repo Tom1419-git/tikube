@@ -44,12 +44,12 @@ jobs:
             sleep 1
           done
           docker compose ps
-          code=$(docker compose logs mc-admin | grep -oP "Code d'installation : \K\S+")
+          code=$(docker compose logs panel | grep -oP "Code d'installation : \K\S+")
           echo "CODE=$code" >> "$GITHUB_ENV"
           curl -fsS http://localhost:8080/setup | grep -q "Code d'installation"
       - name: Droits du conteneur
         run: |
-          docker compose exec -T mc-admin sh -c '
+          docker compose exec -T panel sh -c '
             set -e
             test "$(id -u)" = 1000
             grep -q "^CapEff:.*0000000000000000$" /proc/self/status

@@ -84,7 +84,7 @@ JVM_FLAGS = ("-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 
              "-XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 "
              "-XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1")
 
-NO_KEY = ("Ce lien passe par l'API CurseForge, qui demande une clé. Sans clé : télécharge le "
+NO_KEY = ("CurseForge est désactivé tant qu'aucune clé personnelle n'est enregistrée. Sans clé : télécharge le "
           "« Server Pack » du modpack sur CurseForge (onglet Files) et dépose le zip ici, ou importe la "
           "version Modrinth du pack si elle existe.")
 
@@ -1114,14 +1114,14 @@ def write_launch(d, launch, ram):
     mem = "-Xms%dG -Xmx%dG" % (ram, ram)
     if launch.get("run_sh"):
         (d / "user_jvm_args.txt").write_text(
-            "# Ecrit par MC Admin : memoire et options de la JVM\n%s %s\n" % (mem, JVM_FLAGS))
+            "# Ecrit par le panneau : memoire et options de la JVM\n%s %s\n" % (mem, JVM_FLAGS))
         os.chmod(d / "run.sh", 0o755)
         return "./run.sh nogui"
-    script = d / "mcadmin-start.sh"
-    script.write_text("#!/bin/sh\n# Ecrit par MC Admin : memoire et options de la JVM\n"
+    script = d / "panel-start.sh"
+    script.write_text("#!/bin/sh\n# Ecrit par le panneau : memoire et options de la JVM\n"
                       "exec java %s %s -jar %s nogui\n" % (mem, JVM_FLAGS, launch["jar"]))
     os.chmod(script, 0o755)
-    return "./mcadmin-start.sh"
+    return "./panel-start.sh"
 
 
 # --------------------------------------------------------------------------- #
@@ -1476,7 +1476,7 @@ def install(job, token, opts):
         if report["access"]:
             job.add("Repris de %s : %s" % (opts.get("copy_access"), ", ".join(report["access"])))
         (tmp / "eula.txt").write_text("eula=true\n")
-        (tmp / "mcadmin-pack.json").write_text(json.dumps({
+        (tmp / "panel-pack.json").write_text(json.dumps({
             "name": a.get("name"), "version": a.get("version"), "source": a.get("source"),
             "kind": a.get("kind"), "mc": mc, "loader": loader, "loader_version": lv,
             "installed_at": int(time.time()), "ram_gb": ram,

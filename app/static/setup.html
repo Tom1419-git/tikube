@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Admin, installation</title>
+<title>{{NAME}}, installation</title>
 <link rel="stylesheet" href="/entry.css">
 </head>
 <body>
 <main class="wide">
-  <h1>MC <span>ADMIN</span></h1>
+  <h1>{{NAME}}</h1>
   <p>Bienvenue. Crée le compte propriétaire, celui qui a tous les droits.</p>
   <form id="f">
     <label for="c">Code d'installation</label>
     <input id="c" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required autofocus>
-    <p class="hint">Il est affiché au démarrage. Avec Docker : <code>docker compose logs mc-admin</code></p>
+    <p class="hint">Il est affiché au démarrage. Avec Docker : <code>docker compose logs panel</code></p>
     <label for="u">Nom de compte</label>
     <input id="u" autocomplete="username" maxlength="32" pattern="[A-Za-z0-9._\-]{2,32}"
       title="2 à 32 lettres sans accent, chiffres, point, tiret ou _" required>
@@ -48,7 +48,7 @@ $('f').addEventListener('submit', async ev => {
     const d = await r.json();
     if (r.ok) { if (d.note) alert(d.note); location.href = '/'; return; }
     fail(d.error || 'Installation impossible.');
-  } catch (e) { fail('MC Admin ne répond pas.'); }
+  } catch (e) { fail('{{NAME}} ne répond pas.'); }
   b.disabled = false;
 });
 </script>

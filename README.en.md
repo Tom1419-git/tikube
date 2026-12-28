@@ -32,7 +32,7 @@ A heavy modpack needs more like 12 to 16 GB of memory.
 git clone https://github.com/Tom1419-git/mc-admin.git
 cd mc-admin
 docker compose up -d --build
-docker compose logs mc-admin
+docker compose logs panel
 ```
 
 The last command shows a **setup code** ("Code d'installation"). Open <http://localhost:8080> and:
@@ -55,7 +55,7 @@ ssh -L 8080:localhost:8080 you@machine-address
 
 Copy the settings (`cp .env.example .env`), change what you need, then run `docker compose up -d` again.
 
-**On your home network**: `MCADMIN_WEB_BIND=0.0.0.0`. The page then uses plain HTTP: passwords travel unencrypted on that network. Docker opens this port even if `ufw` blocks it.
+**On your home network**: `PANEL_WEB_BIND=0.0.0.0`. The page then uses plain HTTP: passwords travel unencrypted on that network. Docker opens this port even if `ufw` blocks it.
 
 **From the internet**: keep `127.0.0.1` and put an HTTPS proxy in front. Example with [Caddy](https://caddyserver.com/) on the same machine:
 
@@ -67,12 +67,12 @@ mc.example.org {
 
 ```sh
 # .env
-MCADMIN_PUBLIC_URL=https://mc.example.org
-MCADMIN_TRUSTED_PROXIES=172.16.0.0/12
-MCADMIN_GAME_ADDRESS=mc.example.org
+PANEL_PUBLIC_URL=https://mc.example.org
+PANEL_TRUSTED_PROXIES=172.16.0.0/12
+PANEL_GAME_ADDRESS=mc.example.org
 ```
 
-`MCADMIN_TRUSTED_PROXIES` is used to see the real address of visitors. Only set it if the page can only be reached through the proxy.
+`PANEL_TRUSTED_PROXIES` is used to see the real address of visitors. Only set it if the page can only be reached through the proxy.
 
 **So your friends can play**: open TCP port 25565 to this machine on your router or firewall. Players who are not allowed are refused by the whitelist.
 
@@ -88,34 +88,42 @@ MCADMIN_GAME_ADDRESS=mc.example.org
 **Forgotten password:**
 
 ```sh
-docker compose exec mc-admin python /app/app.py account password your-name
+docker compose exec panel python /app/app.py account password your-name
 ```
 
 `account list`, `add`, `role` and `remove` also exist.
 
-**Single sign-on (optional)**: Authentik, Keycloak, Authelia, Pocket ID or any OpenID Connect provider. Fill in the `MCADMIN_OIDC_` part of `.env`, with at least one group, and register the redirect address `https://your-address/oidc/callback`.
+**Single sign-on (optional)**: Authentik, Keycloak, Authelia, Pocket ID or any OpenID Connect provider. Fill in the `PANEL_OIDC_` part of `.env`, with at least one group, and register the redirect address `https://your-address/oidc/callback`.
 
 ## Backups
 
 By default archives go to `/data/backups`, **on the same disk** as the worlds. They protect you from a mistake, not from a disk failure. To copy them out:
 
 ```sh
-docker compose cp mc-admin:/data/backups ./my-backups
+docker compose cp panel:/data/backups ./my-backups
 ```
 
 To send them elsewhere (Google Drive, S3, SFTP, NAS...), MC Admin uses [rclone](https://rclone.org/docs/):
 
 ```sh
-docker compose exec mc-admin rclone config
+docker compose exec panel rclone config
 ```
 
-Create a remote, for example `my-cloud`, then set `MCADMIN_BACKUP_REMOTE=my-cloud:minecraft` in `.env` and run `docker compose up -d` again. Existing archives stay where they are. Limit what rclone can access to that one folder: see "Security".
+Create a remote, for example `my-cloud`, then set `PANEL_BACKUP_REMOTE=my-cloud:minecraft` in `.env` and run `docker compose up -d` again. Existing archives stay where they are. Limit what rclone can access to that one folder: see "Security".
 
 Settings and accounts are in `/data/state`. They are not part of the world archives.
 
 ## CurseForge
 
-Modrinth works out of the box. To search CurseForge mods you need **your own key**, free, from [console.curseforge.com](https://console.curseforge.com/). Its [terms](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) forbid sharing it: no key is provided here, do not publish yours. When an author does not allow other tools to distribute a mod, MC Admin respects it and gives you the link.
+Modrinth works out of the box. **CurseForge is off by default**: it turns on with your own free key. No key is provided here.
+
+1. Open [console.curseforge.com](https://console.curseforge.com/) and create an account.
+2. In the menu, open **API Keys** and copy the key.
+3. In the interface: **Réglages**, **CurseForge**, paste the key, **Enregistrer**. It is tested right away.
+
+You can also set it in `.env` (`CURSEFORGE_API_KEY`). If it contains `$` signs, put it in single quotes: `CURSEFORGE_API_KEY='your-key'`.
+
+The key stays on your server: it is never shown again in the page nor written to the logs. The [CurseForge terms](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) forbid sharing it. When an author does not allow other tools to distribute a mod, that choice is respected and you get the link.
 
 ## Update, stop, uninstall
 
@@ -153,8 +161,8 @@ To report a vulnerability: [SECURITY.md](SECURITY.md).
 
 | What you see | What to do |
 |---|---|
-| The page does not open | `docker compose ps`, then `docker compose logs mc-admin` |
-| "port is already allocated" | Change `MCADMIN_WEB_PORT` or `MCADMIN_GAME_PUBLIC_PORT` in `.env` |
+| The page does not open | `docker compose ps`, then `docker compose logs panel` |
+| "port is already allocated" | Change `PANEL_WEB_PORT` or `PANEL_GAME_PUBLIC_PORT` in `.env` |
 | "Trop d'essais" (too many attempts) | Wait ten minutes, or restart the container |
 | "You are not whitelisted" in the game | Add the player in **Joueurs** |
 | The world crashes at startup | Read **Console**. Often: not enough memory, or an incompatible mod |

@@ -1,4 +1,4 @@
-"""File d'attente persistante de MC Admin.
+"""File d'attente persistante du panneau.
 
 Une seule tâche lourde à la fois, dans l'ordre. Une tâche est une description
 (action + paramètres), jamais une fonction : elle survit donc à un redémarrage.
@@ -320,7 +320,7 @@ def _read_spool():
 
 
 def notify(level, text):
-    """Message vers MCADMIN_NOTIFY_URL : Discord, Slack, ou tout service qui accepte un texte brut (ntfy...)."""
+    """Message vers PANEL_NOTIFY_URL : Discord, Slack, ou tout service qui accepte un texte brut (ntfy...)."""
     if not config.NOTIFY_URL or level == "noise" or not settings()["notify"]:
         return
     url, body, kind = config.NOTIFY_URL, text.encode(), "text/plain; charset=utf-8"
@@ -377,7 +377,7 @@ _stopped = threading.Event()
 
 
 def stop():
-    """Plus aucune tâche ne part : MC Admin s'arrête. Celles qui attendent restent dans la file."""
+    """Plus aucune tâche ne part : le panneau s'arrête. Celles qui attendent restent dans la file."""
     _stopped.set()
 
 
@@ -486,7 +486,7 @@ def load():
     _queue = [t for t in items if t.get("status") != "running"]
     for t in cut:
         _hold_after(t, "Suspendue : « %s » a été interrompue." % t["title"])
-        _to_history(t, "interrupted", "Interrompue par un redémarrage de MC Admin.")
+        _to_history(t, "interrupted", "Interrompue par un redémarrage du panneau.")
         notify("urgent", "Minecraft : « %s » a été interrompue par un redémarrage. "
                          "À relancer dans la file d'attente. %s" % (t["title"], SITE))
     _save()
@@ -535,4 +535,4 @@ def submit_and_wait(world, title, params):
         else:
             dead_since = dead_since or time.time()
             if time.time() - dead_since > 120:
-                return {"status": "error", "reason": "MC Admin est arrêté, la tâche reste en attente"}
+                return {"status": "error", "reason": "le panneau est arrêté, la tâche reste en attente"}

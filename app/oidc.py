@@ -107,7 +107,7 @@ def check_claims(token, nonce, now=None):
     if str(claims.get("iss", "")).rstrip("/") != config.OIDC["issuer"]:
         raise eng.JobError("SSO : émetteur inattendu.")
     if client not in aud or (len(aud) > 1 and claims.get("azp") != client):
-        raise eng.JobError("SSO : ce jeton n'est pas destiné à MC Admin.")
+        raise eng.JobError("SSO : ce jeton n'est pas destiné à ce serveur.")
     if not isinstance(claims.get("exp"), (int, float)) or claims["exp"] < now - 60:
         raise eng.JobError("SSO : jeton expiré. L'heure de la machine est-elle juste ?")
     if not hmac.compare_digest(str(claims.get("nonce") or ""), nonce):
@@ -146,6 +146,6 @@ def finish(query, cookie):
             claims = dict(more, **claims)
     role = role_of(claims.get(wanted))
     if not role:
-        raise PermissionError("Ton compte SSO n'est dans aucun groupe autorisé à utiliser MC Admin.")
+        raise PermissionError("Ton compte SSO n'est dans aucun groupe autorisé à entrer ici.")
     name = str(claims.get("preferred_username") or claims.get("name") or claims.get("email") or claims["sub"])
     return " ".join(name.split())[:60], role

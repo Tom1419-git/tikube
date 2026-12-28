@@ -247,7 +247,7 @@ def setup_code():
 def create_first(code, name, password):
     with _lock:
         if not needs_setup():
-            raise eng.JobError("MC Admin est déjà installé.")
+            raise eng.JobError("Le compte propriétaire existe déjà.")
         clean = re.sub(r"[^A-Z0-9]", "", str(code or "").upper())
         if not hmac.compare_digest(clean, setup_code().replace("-", "")):
             raise PermissionError("Code d'installation incorrect.")

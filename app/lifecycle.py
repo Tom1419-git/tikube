@@ -32,7 +32,7 @@ DAY = 86400
 _lock = threading.RLock()
 # Tout ce que le loader réinstalle, et ce qui se recrée tout seul
 NOT_COPIED = ("mods", "libraries", "versions", ".fabric", ".quilt", "logs", "crash-reports", "cache",
-              "run.sh", "run.bat", "user_jvm_args.txt", "mcadmin-start.sh", "mcadmin-pack.json")
+              "run.sh", "run.bat", "user_jvm_args.txt", "panel-start.sh", "panel-pack.json")
 MC_RE = re.compile(r"\d+\.\d+(\.\d+)?")
 
 
@@ -559,7 +559,7 @@ def upgrade(wid, job, p):
             ram = packs.DEFAULT_RAM
         command = packs.write_launch(tmp, launch, ram)
         (tmp / "eula.txt").write_text("eula=true\n")
-        (tmp / "mcadmin-pack.json").write_text(json.dumps({
+        (tmp / "panel-pack.json").write_text(json.dumps({
             "name": name, "kind": "upgrade", "source": wid, "mc": mc, "loader": loader, "loader_version": lv,
             "installed_at": int(time.time()), "ram_gb": ram, "disabled": off,
             "from": "%s %s" % (packs.LOADER_LABEL.get(current(w)[0], ""), current(w)[1]), "mods_ok": done, "down": down, **extra, **conv}, indent=2, ensure_ascii=False))
@@ -596,7 +596,7 @@ def upgrade(wid, job, p):
 # --------------------------------------------------------------------------- #
 def report(w):
     """Bilan du changement de version qui a créé ce monde, ou None."""
-    r = eng.read_json(eng.wdir(w) / "mcadmin-pack.json", {})
+    r = eng.read_json(eng.wdir(w) / "panel-pack.json", {})
     if r.get("save"):           # monde créé avec une save importée
         s = r["save"]
         return {"from": "save « %s » en %s" % (s.get("name"), s.get("mc")), "mc": r.get("mc"), "loader": r.get("loader"),

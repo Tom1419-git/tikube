@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MC Admin : interface web de gestion de serveurs Minecraft Java. Projet indépendant, non officiel."""
+"""Interface web de gestion de serveurs Minecraft Java. Projet indépendant, non officiel."""
 import fcntl
 import getpass
 import hmac
@@ -80,7 +80,7 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "mc-admin"
+    server_version = config.UA
     sys_version = ""
     protocol_version = "HTTP/1.1"
     timeout = 65  # une connexion keep-alive inactive ne garde pas un thread
@@ -119,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def account(self):
         """{'name', 'role', 'sso'} de la personne connectée, ou None. Relu à chaque requête."""
-        return accounts.who(self.cookies().get("mcadmin_session"))
+        return accounts.who(self.cookies().get("panel_session"))
 
     @property
     def admin(self):
@@ -132,11 +132,11 @@ class Handler(BaseHTTPRequestHandler):
         return bool(me) and me["role"] == "owner"
 
     def session_cookies(self, token, ttl):
-        return ["mcadmin_session=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s" % (token, ttl, self.secure()),
-                "mcadmin_csrf=%s; Path=/; Max-Age=%d; SameSite=Lax%s" % (secrets.token_urlsafe(24), ttl, self.secure())]
+        return ["panel_session=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s" % (token, ttl, self.secure()),
+                "panel_csrf=%s; Path=/; Max-Age=%d; SameSite=Lax%s" % (secrets.token_urlsafe(24), ttl, self.secure())]
 
     def csrf_ok(self):
-        cookie = self.cookies().get("mcadmin_csrf", "")
+        cookie = self.cookies().get("panel_csrf", "")
         header = self.headers.get("X-CSRF") or ""
         if cookie and hmac.compare_digest(cookie.encode(), header.encode()):
             return True
@@ -288,8 +288,8 @@ class Handler(BaseHTTPRequestHandler):
         user = me["name"] if me else ""
 
         cookies = []
-        if me and not self.cookies().get("mcadmin_csrf"):
-            cookies.append("mcadmin_csrf=%s; Path=/; Max-Age=%d; SameSite=Lax%s"
+        if me and not self.cookies().get("panel_csrf"):
+            cookies.append("panel_csrf=%s; Path=/; Max-Age=%d; SameSite=Lax%s"
                            % (secrets.token_urlsafe(24), accounts.SESSION_TTL, self.secure()))
 
         if path == "/":
@@ -349,6 +349,7 @@ class Handler(BaseHTTPRequestHandler):
             data["admin"] = me["role"] != "member"
             data["owner"] = me["role"] == "owner"
             data["eula"] = eng.eula()
+            data["curseforge"] = bool(packs.cf_key())
             data["notify_ready"] = bool(config.NOTIFY_URL)
             data["reserve"] = config.MIN_FREE
             data["version"] = config.VERSION
@@ -564,11 +565,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.enter(path, payload)
 
         if path == "/api/logout":
-            gone = accounts.close_session(self.cookies().get("mcadmin_session")) if self.csrf_ok() else None
+            gone = accounts.close_session(self.cookies().get("panel_session")) if self.csrf_ok() else None
             if gone:
                 ins.audit(gone.get("user"), "deconnexion")
             return self.send_json({"ok": True}, cookies=[
-                "mcadmin_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax%s" % self.secure()])
+                "panel_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax%s" % self.secure()])
 
         user = self.require_post(path)
         if not user:
@@ -688,13 +689,13 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json({"ok": True, "note": note}, cookies=self.session_cookies(token, ttl))
 
     def oidc_get(self, path, query):
-        flow = "mcadmin_oidc=%s; Path=/oidc/; Max-Age=%d; HttpOnly; SameSite=Lax" + self.secure()
+        flow = "panel_oidc=%s; Path=/oidc/; Max-Age=%d; HttpOnly; SameSite=Lax" + self.secure()
         try:
             if path == "/oidc/login":
                 url, state = oidc.begin()
                 return self.redirect(url, cookies=[flow % (state, oidc.TTL)])
             if path == "/oidc/callback":
-                name, role = oidc.finish(query, self.cookies().get("mcadmin_oidc", ""))
+                name, role = oidc.finish(query, self.cookies().get("panel_oidc", ""))
                 if accounts.has(name):          # un compte local porte déjà ce nom : ne pas les confondre dans l'audit
                     name += " (SSO)"
                 token, ttl = accounts.open_session(name, role)
@@ -1078,8 +1079,12 @@ class Handler(BaseHTTPRequestHandler):
 # --------------------------------------------------------------------------- #
 # pages
 # --------------------------------------------------------------------------- #
-INDEX_PAGE = (STATIC / "index.html").read_text(encoding="utf-8")
-SETUP_PAGE = (STATIC / "setup.html").read_text(encoding="utf-8").replace("{{PASSWORD_MIN}}", str(accounts.PASSWORD_MIN))
+def static_page(name):
+    return (STATIC / name).read_text(encoding="utf-8").replace("{{NAME}}", config.NAME)
+
+
+INDEX_PAGE = static_page("index.html")
+SETUP_PAGE = static_page("setup.html").replace("{{PASSWORD_MIN}}", str(accounts.PASSWORD_MIN))
 
 
 ENTRY_CSS = (STATIC / "entry.css").read_text(encoding="utf-8")
@@ -1088,7 +1093,7 @@ ENTRY_CSS = (STATIC / "entry.css").read_text(encoding="utf-8")
 def login_page(error=""):
     info = {"error": error, "oidc": config.OIDC["label"] if config.OIDC_ON else "", "local": not accounts.needs_setup()}
     text = json.dumps(info, ensure_ascii=False).replace("<", "\\u003c")
-    return (STATIC / "login.html").read_text(encoding="utf-8").replace("{{INFO}}", text)
+    return static_page("login.html").replace("{{INFO}}", text)
 
 
 class ConsoleJob(eng.Job):
@@ -1136,7 +1141,7 @@ def backup_cli(args):
             continue
 
         if service:
-            print("%s : ajouté à la file de MC Admin" % wid, flush=True)
+            print("%s : ajouté à la file du service" % wid, flush=True)
             res = tq.submit_and_wait(wid, "Sauvegarde de %s" % w.get("name", wid),
                                      {"full": False, "keep": keep, "keep_full": keep_full})
             print("%s : %s %s" % (wid, res["status"], res.get("reason") or res.get("note") or ""), flush=True)
@@ -1213,7 +1218,7 @@ def leave(*_):
                     time.sleep(0.5)
             if config.STOP_ON_EXIT:
                 for w, _pid in eng.running_worlds():
-                    print("Arrêt de MC Admin : enregistrement de %s" % w.get("name", w["id"]), flush=True)
+                    print("Arrêt du service : enregistrement de %s" % w.get("name", w["id"]), flush=True)
                     eng.stop_world(w, ConsoleJob("stop", w["id"], "Arrêt"))
                     guard.sleep(w["id"])        # un joueur connu le relance en se connectant
         except Exception as exc:  # noqa: BLE001
@@ -1238,7 +1243,7 @@ def main():
 
     applog.start()
     if tq.worker_alive():
-        sys.exit("MC Admin tourne déjà avec ce dossier de données.")
+        sys.exit("%s tourne déjà avec ce dossier de données." % config.NAME)
     # réservé au service : en ligne de commande, save-on casserait une sauvegarde en cours
     for step in (eng.safety_save_on, eng.clean_partials, eng.prewarm_sizes, eng.start_metrics):
         try:
@@ -1254,7 +1259,7 @@ def main():
     scheduler.start()
     signal.signal(signal.SIGTERM, leave)
     signal.signal(signal.SIGINT, leave)
-    print("MC Admin %s écoute sur http://%s:%d" % ((config.VERSION,) + config.BIND), flush=True)
+    print("%s %s écoute sur http://%s:%d" % ((config.NAME, config.VERSION) + config.BIND), flush=True)
     if accounts.needs_setup():
         print("\n  Première installation : ouvre %s\n  Code d'installation : %s\n"
               % (config.PUBLIC_URL or "http://localhost:%d" % config.BIND[1], accounts.setup_code()), flush=True)

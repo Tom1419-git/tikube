@@ -30,7 +30,7 @@ Un modpack lourd demande plutôt 12 à 16 Go de mémoire.
 git clone https://github.com/Tom1419-git/mc-admin.git
 cd mc-admin
 docker compose up -d --build
-docker compose logs mc-admin
+docker compose logs panel
 ```
 
 La dernière commande affiche un **code d'installation**. Ouvre <http://localhost:8080> et :
@@ -55,7 +55,7 @@ ssh -L 8080:localhost:8080 toi@adresse-de-la-machine
 
 Copie les réglages (`cp .env.example .env`), change ce qu'il faut, puis relance `docker compose up -d`.
 
-**Dans ton réseau, à la maison** : `MCADMIN_WEB_BIND=0.0.0.0`. La page est alors en HTTP : les mots de passe circulent en clair sur ce réseau. Docker ouvre ce port même si `ufw` le bloque.
+**Dans ton réseau, à la maison** : `PANEL_WEB_BIND=0.0.0.0`. La page est alors en HTTP : les mots de passe circulent en clair sur ce réseau. Docker ouvre ce port même si `ufw` le bloque.
 
 **Depuis internet** : garde `127.0.0.1` et mets un proxy HTTPS devant. Exemple avec [Caddy](https://caddyserver.com/), installé sur la même machine :
 
@@ -67,12 +67,12 @@ mc.example.org {
 
 ```sh
 # .env
-MCADMIN_PUBLIC_URL=https://mc.example.org
-MCADMIN_TRUSTED_PROXIES=172.16.0.0/12
-MCADMIN_GAME_ADDRESS=mc.example.org
+PANEL_PUBLIC_URL=https://mc.example.org
+PANEL_TRUSTED_PROXIES=172.16.0.0/12
+PANEL_GAME_ADDRESS=mc.example.org
 ```
 
-`MCADMIN_TRUSTED_PROXIES` sert à voir la vraie adresse des visiteurs. Ne la remplis que si la page n'est joignable que par le proxy.
+`PANEL_TRUSTED_PROXIES` sert à voir la vraie adresse des visiteurs. Ne la remplis que si la page n'est joignable que par le proxy.
 
 **Pour que tes amis jouent** : ouvre le port TCP 25565 vers cette machine sur ta box ou ton pare-feu. Les joueurs non autorisés sont refusés par la liste blanche.
 
@@ -88,34 +88,42 @@ MCADMIN_GAME_ADDRESS=mc.example.org
 **Mot de passe oublié :**
 
 ```sh
-docker compose exec mc-admin python /app/app.py account password ton-nom
+docker compose exec panel python /app/app.py account password ton-nom
 ```
 
 `account list`, `add`, `role` et `remove` existent aussi.
 
-**Connexion unique (facultatif)** : Authentik, Keycloak, Authelia, Pocket ID ou un autre fournisseur OpenID Connect. Remplis la partie `MCADMIN_OIDC_` de `.env`, avec au moins un groupe, et déclare l'adresse de retour `https://ton-adresse/oidc/callback`.
+**Connexion unique (facultatif)** : Authentik, Keycloak, Authelia, Pocket ID ou un autre fournisseur OpenID Connect. Remplis la partie `PANEL_OIDC_` de `.env`, avec au moins un groupe, et déclare l'adresse de retour `https://ton-adresse/oidc/callback`.
 
 ## Sauvegardes
 
 Par défaut, les archives vont dans `/data/backups`, **sur le même disque** que les mondes. Elles protègent d'une erreur, pas d'une panne du disque. Pour les récupérer :
 
 ```sh
-docker compose cp mc-admin:/data/backups ./mes-sauvegardes
+docker compose cp panel:/data/backups ./mes-sauvegardes
 ```
 
 Pour les envoyer ailleurs (Google Drive, S3, SFTP, NAS...), MC Admin utilise [rclone](https://rclone.org/docs/) :
 
 ```sh
-docker compose exec mc-admin rclone config
+docker compose exec panel rclone config
 ```
 
-Crée une destination, par exemple `mon-nuage`, puis mets `MCADMIN_BACKUP_REMOTE=mon-nuage:minecraft` dans `.env` et relance `docker compose up -d`. Les archives déjà faites restent où elles sont. Donne à rclone un accès limité à ce seul dossier : voir « Sécurité ».
+Crée une destination, par exemple `mon-nuage`, puis mets `PANEL_BACKUP_REMOTE=mon-nuage:minecraft` dans `.env` et relance `docker compose up -d`. Les archives déjà faites restent où elles sont. Donne à rclone un accès limité à ce seul dossier : voir « Sécurité ».
 
 Les réglages et les comptes sont dans `/data/state`. Ils ne sont pas dans les archives des mondes.
 
 ## CurseForge
 
-Modrinth marche sans rien faire. Pour chercher des mods sur CurseForge, il faut **ta propre clé**, gratuite, demandée sur [console.curseforge.com](https://console.curseforge.com/). Ses [conditions](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) interdisent de la partager : aucune clé n'est fournie ici, ne publie pas la tienne. Quand un auteur refuse la distribution de son mod par d'autres outils, MC Admin le respecte et te donne le lien.
+Modrinth marche sans rien faire. **CurseForge est désactivé au départ** : il s'active avec ta propre clé, gratuite. Aucune clé n'est fournie ici.
+
+1. Ouvre [console.curseforge.com](https://console.curseforge.com/) et crée un compte.
+2. Dans le menu, ouvre **API Keys** et copie la clé.
+3. Dans l'interface : **Réglages**, **CurseForge**, colle la clé, **Enregistrer**. Elle est testée tout de suite.
+
+Tu peux aussi la mettre dans `.env` (`CURSEFORGE_API_KEY`). Si elle contient des `$`, entoure-la d'apostrophes : `CURSEFORGE_API_KEY='ta-clé'`.
+
+La clé reste sur ton serveur : elle n'est ni réaffichée dans la page, ni écrite dans les journaux. Les [conditions de CurseForge](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) interdisent de la partager. Quand un auteur refuse la distribution de son mod par d'autres outils, son choix est respecté et tu reçois le lien.
 
 ## Mettre à jour, arrêter, désinstaller
 
@@ -153,8 +161,8 @@ Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
 | Ce que tu vois | Quoi faire |
 |---|---|
-| La page ne s'ouvre pas | `docker compose ps`, puis `docker compose logs mc-admin` |
-| « port is already allocated » | Change `MCADMIN_WEB_PORT` ou `MCADMIN_GAME_PUBLIC_PORT` dans `.env` |
+| La page ne s'ouvre pas | `docker compose ps`, puis `docker compose logs panel` |
+| « port is already allocated » | Change `PANEL_WEB_PORT` ou `PANEL_GAME_PUBLIC_PORT` dans `.env` |
 | « Trop d'essais » | Attends dix minutes, ou relance le conteneur |
 | « You are not whitelisted » dans le jeu | Ajoute le joueur dans **Joueurs** |
 | Le monde plante au démarrage | Lis **Console**. Souvent : pas assez de mémoire, ou un mod incompatible |

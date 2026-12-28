@@ -96,7 +96,7 @@ def _offline(w, op, name, reason):
                                     "bypassesPlayerLimit": False})
     elif op == "ban":
         _edit(w, "banned-players.json", real, {
-            "uuid": uid, "name": real, "created": time.strftime("%Y-%m-%d %H:%M:%S %z"), "source": "MC Admin",
+            "uuid": uid, "name": real, "created": time.strftime("%Y-%m-%d %H:%M:%S %z"), "source": config.NAME,
             "expires": "forever", "reason": reason or "Banned by an operator."})
 
 

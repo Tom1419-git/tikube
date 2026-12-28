@@ -5,7 +5,7 @@
   conservés 90 jours dans state/presence.json ; on ne relit jamais deux fois le
   même octet.
 - audit    : une ligne JSON par action faite depuis l'interface (qui, quoi, quand).
-- journal  : le journal de MC Admin (applog.py), filtrable par niveau et par texte.
+- journal  : le journal du panneau (applog.py), filtrable par niveau et par texte.
 """
 import gzip
 import json
@@ -467,7 +467,7 @@ LEVELS = {
 
 
 def app_logs(lines=300, query="", level="all"):
-    """Journal de MC Admin (ce que l'application écrit à l'écran)."""
+    """Journal du panneau (ce que l'application écrit à l'écran)."""
     total = max(50, min(2000, int(lines or 300)))
     raw = applog.tail(total)
     q = (query or "").strip().lower()

@@ -15,6 +15,7 @@ import threading
 import time
 
 import insights as ins
+import config
 import mcengine as eng
 import taskqueue as tq
 
@@ -282,7 +283,7 @@ def _motd():
     w = _asleep_world()
     if w:
         return "§a%s est en veille§r\nConnecte-toi pour le lancer" % w.get("name", w["id"])
-    return "§cServeur arrêté§r\nÀ lancer depuis %s" % (tq.SITE.split("//")[1] if tq.SITE else "MC Admin")
+    return "§cServeur arrêté§r\nÀ lancer depuis %s" % (tq.SITE.split("//")[1] if tq.SITE else config.NAME)
 
 
 def allowed(w, name):

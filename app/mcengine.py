@@ -975,8 +975,8 @@ def stdin_send(w, command):
 
 
 def spawn(w, script, env, output):
-    """Lance un serveur détaché de MC Admin. Son entrée est un tube nommé, ouvert aussi en écriture par lui-même :
-    il ne voit donc jamais de fin de fichier, et MC Admin peut redémarrer sans le couper."""
+    """Lance un serveur détaché du panneau. Son entrée est un tube nommé, ouvert aussi en écriture par lui-même :
+    il ne voit donc jamais de fin de fichier, et le panneau peut redémarrer sans le couper."""
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     pipe = stdin_path(w)
     pipe.unlink(missing_ok=True)

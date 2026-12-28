@@ -7,11 +7,12 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 TMP = tempfile.TemporaryDirectory()
-os.environ.update(MCADMIN_DATA=TMP.name, MCADMIN_PUBLIC_URL="https://mc.example.org", MCADMIN_OIDC_ISSUER="https://sso.example.org",
-                  MCADMIN_OIDC_CLIENT_ID="mc", MCADMIN_OIDC_ADMIN_GROUP="mc-admins", MCADMIN_OIDC_MEMBER_GROUP="mc-members")
+os.environ.update(PANEL_DATA=TMP.name, PANEL_PUBLIC_URL="https://mc.example.org", PANEL_OIDC_ISSUER="https://sso.example.org",
+                  PANEL_OIDC_CLIENT_ID="mc", PANEL_OIDC_ADMIN_GROUP="mc-admins", PANEL_OIDC_MEMBER_GROUP="mc-members")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
 import accounts  # noqa: E402
@@ -19,6 +20,7 @@ import app  # noqa: E402
 import config  # noqa: E402
 import mcengine as eng  # noqa: E402
 import modpacks as packs  # noqa: E402
+import mods  # noqa: E402
 import oidc  # noqa: E402
 import scheduler  # noqa: E402
 import taskqueue as tq  # noqa: E402
@@ -110,6 +112,43 @@ class Rules(unittest.TestCase):
         self.assertEqual(datetime.datetime.fromtimestamp(same), datetime.datetime(2025, 12, 31, 20, 10))
         day = scheduler.last_due({"backup_every": "day", "backup_day": 0, "backup_hour": 5}, now.timestamp())
         self.assertEqual(datetime.datetime.fromtimestamp(day), datetime.datetime(2026, 1, 7, 5, 10))
+
+
+class CurseForge(unittest.TestCase):
+    """Sans clé fournie par l'utilisateur, rien ne part vers CurseForge."""
+
+    def setUp(self):
+        eng.ensure_dirs()
+        os.environ.pop("CURSEFORGE_API_KEY", None)
+        packs.CF_KEY_FILE.unlink(missing_ok=True)
+        self.calls = []
+
+        def spy(opener, req, *args, **kwargs):
+            self.calls.append(req if isinstance(req, str) else req.full_url)
+            raise OSError("aucun réseau pendant les tests")
+        patch = unittest.mock.patch("urllib.request.OpenerDirector.open", spy)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_no_key_means_no_call(self):
+        self.assertFalse(packs.cf_status()["configured"])
+        target = mods.target_of("fabric", "1.21.1")
+        job = eng.Job("fetch", None, "essai")
+        tries = (lambda: packs.cf("/games/432"),
+                 lambda: mods.search_any("curseforge", target, "sodium"),
+                 lambda: mods.search_any("curseforge", target, "394468"),
+                 lambda: mods.install_into(Path(TMP.name) / "mods", target, "curseforge", "394468"),
+                 lambda: packs.fetch_remote(job, "394468"),
+                 lambda: packs.fetch_remote(job, "https://www.curseforge.com/minecraft/modpacks/un-pack"))
+        for i, attempt in enumerate(tries):
+            with self.assertRaises((eng.JobError, OSError), msg=str(i)):    # OSError : recherche d'un équivalent Modrinth
+                attempt()
+        self.assertEqual([u for u in self.calls if "curseforge" in u or "forgecdn" in u], [])
+
+    def test_spy_sees_calls_with_a_key(self):
+        with unittest.mock.patch.dict(os.environ, CURSEFORGE_API_KEY="essai"), self.assertRaises(Exception):
+            packs.cf("/games/432")
+        self.assertEqual(self.calls, ["https://api.curseforge.com/v1/games/432"])
 
 
 def token(**change):

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Admin, connexion</title>
+<title>{{NAME}}, connexion</title>
 <link rel="stylesheet" href="/entry.css">
 </head>
 <body>
 <main>
-  <h1>MC <span>ADMIN</span></h1>
+  <h1>{{NAME}}</h1>
   <a class="btn" id="sso" href="/oidc/login" hidden></a>
   <p class="or" id="or" hidden>ou avec un compte local</p>
   <form id="f" hidden>
@@ -38,7 +38,7 @@ $('f').addEventListener('submit', async ev => {
       body: JSON.stringify({user: $('u').value, password: $('p').value})});
     const d = await r.json();
     if (r.ok) location.href = '/'; else fail(d.error || 'Connexion impossible.');
-  } catch (e) { fail('MC Admin ne répond pas.'); }
+  } catch (e) { fail('{{NAME}} ne répond pas.'); }
 });
 </script>
 </body>

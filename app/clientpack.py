@@ -7,7 +7,7 @@ Deux formats, produits par un job et gardés dans state/export/ :
 Chaque .jar du dossier mods du serveur est identifié par son empreinte (CurseForge :
 murmur2 « fingerprint », Modrinth : SHA-512) : un mod reconnu est référencé, l'app le
 télécharge elle-même ; un mod inconnu est embarqué tel quel dans overrides/mods.
-Les mods désactivés par MC Admin parce qu'ils sont purement client (Oculus, Embeddium…)
+Les mods désactivés par le panneau parce qu'ils sont purement client (Oculus, Embeddium…)
 sont remis côté joueur. L'adresse du serveur est préajoutée (servers.dat).
 """
 import hashlib
@@ -19,6 +19,7 @@ import time
 import zipfile
 from pathlib import Path
 
+import config
 import mcengine as eng
 import modpacks as packs
 import mods as modman
@@ -85,7 +86,7 @@ def servers_dat(name, address):
 
 def pack_info(w):
     try:
-        return json.loads((eng.wdir(w) / "mcadmin-pack.json").read_text())
+        return json.loads((eng.wdir(w) / "panel-pack.json").read_text())
     except Exception:
         return {}
 
@@ -212,13 +213,13 @@ def build(wid, fmt, job, address):
                 "minecraft": {"version": mc, "modLoaders": [{"id": "%s-%s" % (CF_LOADER_ID[loader], lv),
                                                              "primary": True}]},
                 "manifestType": "minecraftModpack", "manifestVersion": 1, "name": pack_name,
-                "version": version, "author": "MC Admin", "overrides": "overrides",
+                "version": version, "author": config.NAME, "overrides": "overrides",
                 "files": [{"projectID": pid, "fileID": fid, "required": True} for pid, fid in refs.values()],
             }, indent=2, ensure_ascii=False))
         else:
             z.writestr("modrinth.index.json", json.dumps({
                 "formatVersion": 1, "game": "minecraft", "versionId": version, "name": pack_name,
-                "summary": "Mods du serveur %s, préparés par MC Admin" % w.get("name", wid),
+                "summary": "Mods du serveur %s, préparés par %s" % (w.get("name", wid), config.NAME),
                 "dependencies": {"minecraft": mc, MR_LOADER_KEY[loader]: lv},
                 "files": [{"path": "mods/" + name, "hashes": {"sha1": h["sha1"], "sha512": h["sha512"]},
                            "env": {"client": "required", "server": "required"},

@@ -67,10 +67,10 @@ class Http(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         port = free_port()
         cls.url = "http://127.0.0.1:%d" % port
-        env = {k: v for k, v in os.environ.items() if not k.startswith("MCADMIN_") and not k.lower().endswith("_proxy")}
-        env.update(MCADMIN_DATA=cls.tmp.name, MCADMIN_PORT=str(port), MCADMIN_GAME_PORT=str(free_port()), MCADMIN_PUBLIC_URL=cls.url,
-                   MCADMIN_OIDC_ISSUER="http://127.0.0.1:%d" % cls.idp.server_port, MCADMIN_OIDC_CLIENT_ID="mc",
-                   MCADMIN_OIDC_CLIENT_SECRET="s", MCADMIN_OIDC_MEMBER_GROUP="mc-members")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PANEL_") and not k.lower().endswith("_proxy")}
+        env.update(PANEL_DATA=cls.tmp.name, PANEL_PORT=str(port), PANEL_GAME_PORT=str(free_port()), PANEL_PUBLIC_URL=cls.url,
+                   PANEL_OIDC_ISSUER="http://127.0.0.1:%d" % cls.idp.server_port, PANEL_OIDC_CLIENT_ID="mc",
+                   PANEL_OIDC_CLIENT_SECRET="s", PANEL_OIDC_MEMBER_GROUP="mc-members")
         cls.log = Path(cls.tmp.name) / "sortie.txt"
         cls.out = open(cls.log, "w")
         cls.proc = subprocess.Popen([sys.executable, str(ROOT / "app" / "app.py")], env=env, stdout=cls.out, stderr=subprocess.STDOUT)
@@ -144,6 +144,18 @@ class Http(unittest.TestCase):
     def test_files_are_private(self):
         for name in ("users.json", "sessions.json"):
             self.assertEqual((Path(self.tmp.name) / "state" / name).stat().st_mode & 0o077, 0, name)
+
+    def test_curseforge_key_never_comes_back(self):
+        self.assertFalse(self.owner("/api/state")[1]["curseforge"])
+        secret, file = "$2a$10$cle.secrete.essai", Path(self.tmp.name) / "state" / "curseforge-key"
+        self.assertNotEqual(self.owner("/api/modpacks/cfkey", {"key": secret + " mal collée"})[0], 200)
+        file.write_text(secret + "\n")
+        self.assertTrue(self.owner("/api/state")[1]["curseforge"])
+        for path in ("/", "/api/state", "/api/modpacks", "/api/admin/audit", "/api/admin/logs"):
+            self.assertNotIn("cle.secrete", json.dumps(self.owner(path)[1]), path)
+        self.assertEqual(self.owner("/api/modpacks/cfkey", {"key": ""})[1], {"configured": False})
+        self.assertFalse(file.exists())
+        self.assertNotIn("cle.secrete", self.log.read_text())
 
     def test_z_clean_exit(self):
         self.proc.send_signal(signal.SIGTERM)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Admin</title>
+<title>{{NAME}}</title>
 <style>
   @font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(/fonts/SpaceGrotesk.woff2) format("woff2")}
   @font-face{font-family:"IBM Plex Sans";font-weight:400 600;font-display:swap;src:url(/fonts/IBMPlexSans.woff2) format("woff2")}
@@ -20,16 +20,16 @@
 (function(){
   var DAY_FROM = 10, DAY_TO = 17;
   function auto(){ var h = new Date().getHours(); return h >= DAY_FROM && h < DAY_TO ? 'day' : 'night'; }
-  function pref(){ try { return localStorage.getItem('mcadmin-mode') || 'auto'; } catch(e){ return 'auto'; } }
+  function pref(){ try { return localStorage.getItem('panel-mode') || 'auto'; } catch(e){ return 'auto'; } }
   window.mcMode = {
     DAY_FROM: DAY_FROM, DAY_TO: DAY_TO, auto: auto, pref: pref,
     apply: function(){ var p = pref(); document.documentElement.dataset.mode = p === 'auto' ? auto() : p; },
     set: function(p){
-      try { if (p === 'auto') localStorage.removeItem('mcadmin-mode'); else localStorage.setItem('mcadmin-mode', p); } catch(e){}
+      try { if (p === 'auto') localStorage.removeItem('panel-mode'); else localStorage.setItem('panel-mode', p); } catch(e){}
       this.apply();
     }
   };
-  try { document.documentElement.dataset.skin = localStorage.getItem('mcadmin-skin') || 'nuit'; } catch(e){ document.documentElement.dataset.skin = 'nuit'; }
+  try { document.documentElement.dataset.skin = localStorage.getItem('panel-skin') || 'nuit'; } catch(e){ document.documentElement.dataset.skin = 'nuit'; }
   mcMode.apply();
   setInterval(function(){ mcMode.apply(); }, 60000);
 })();
@@ -464,7 +464,7 @@
   .mode button.on{background:var(--side-on);color:var(--side-on-ink)}
   .mode-note{margin:6px 0 0;font-size:12px;color:var(--side-dim);text-align:center}
   @media(max-width:1000px){.mode{margin:0;flex:none}.mode-note{display:none}}
-/* ===== thèmes MC Admin (attribut data-skin sur <html>) ; « nuit » = design d'origine, inchangé ===== */
+/* ===== thèmes {{NAME}} (attribut data-skin sur <html>) ; « nuit » = design d'origine, inchangé ===== */
 :root[data-skin]:not([data-skin=nuit]){
   color-scheme:dark;
   --r:0px; --r-sm:0px; --r-btn:0px; --r-hero:0px; --av-r:0px; --tile-r:0px; --bar-r:0; --heat-r:0;
@@ -597,7 +597,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
         <path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M3 7.4l9 4.6 9-4.6M12 12v9.2"/>
       </svg>
-      <span>MC <em>Admin</em></span>
+      <span>{{NAME}}</span>
     </div>
     <nav class="nav">
       <p class="nav-label">Principal</p>
@@ -978,8 +978,6 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
       <div class="sec"><h2>Prêts à installer</h2><span class="muted small">gardés 48 h</span></div>
       <section id="packs-staged"></section>
 
-      <div class="sec"><h2>Clé API CurseForge</h2></div>
-      <section class="card" id="packs-cf"></section>
     </section>
 
     <!-- ================= réglages ================= -->
@@ -1018,6 +1016,8 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
       </div>
 
       <div data-admin>
+        <div class="sec" id="cf-title"><h2>CurseForge</h2></div>
+        <section class="card" id="packs-cf"></section>
         <div class="sec"><h2>Joueurs habituels</h2></div>
         <section class="card">
           <p class="muted" style="margin:0 0 12px">Autorisés d'office sur chaque nouveau monde.</p>
@@ -1043,7 +1043,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
             <label class="check"><input type="checkbox" id="set-crash_restart">
               Relancer un monde qui plante (une fois, pas au deuxième crash en 30 min)</label>
             <label class="check"><input type="checkbox" id="set-notify">
-              Envoyer une notification (échec, crash, fin d'une longue opération)<span id="notify-off" class="muted hidden"> : adresse à définir dans MCADMIN_NOTIFY_URL</span></label>
+              Envoyer une notification (échec, crash, fin d'une longue opération)<span id="notify-off" class="muted hidden"> : adresse à définir dans PANEL_NOTIFY_URL</span></label>
             <div class="form-grid" style="margin-top:8px">
               <label class="modal-label"><span>Arrêt après, en minutes sans joueur</span>
                 <input class="mods-input" type="number" min="10" max="720" id="set-autostop_minutes"></label>
@@ -1205,7 +1205,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
             <li><b>Passer à une version plus ancienne</b> (jusqu'à 1.18) : choisis-la dans la liste, le monde est converti.
               Terrain, coffres et inventaires sont repris. Sont perdus : les créatures (animaux, villageois), les
               blocs et objets trop récents ou venant de mods, les statistiques et les progrès. Compte plusieurs
-              dizaines de minutes pour un grand monde (MC Admin est bloqué pendant ce temps, avec la progression), et revérifie les règles de jeu ensuite.</li>
+              dizaines de minutes pour un grand monde ({{NAME}} est bloqué pendant ce temps, avec la progression), et revérifie les règles de jeu ensuite.</li>
           </ul>
           <p><b>Et l'ancienne version ?</b> Elle reste 30 jours sur le serveur, avec une copie dans les sauvegardes, puis les
             deux sont effacées. Une notification, si tu les as activées, prévient 3 jours avant. <b>Garder</b>, sur sa carte, annule
@@ -1290,7 +1290,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
               choisis le même fichier : l'envoi reprend où il en était.</li>
             <li>La page affiche la version de la save et ce qui va se passer. Si c'était une partie solo, dis à qui
               est l'inventaire.</li>
-            <li><b>Créer</b>. MC Admin est bloqué pendant la préparation, avec la progression.</li>
+            <li><b>Créer</b>. {{NAME}} est bloqué pendant la préparation, avec la progression.</li>
           </ol>
           <ul>
             <li><b>Même version</b> : la save est copiée telle quelle.</li>
@@ -1474,7 +1474,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
         <div class="sec" style="margin:0 0 12px">
           <div>
             <h2 style="font-size:14px;letter-spacing:0;text-transform:none;color:var(--txt);font-weight:800">Journal de l'application</h2>
-            <div class="muted" style="font-size:12px;margin-top:3px" id="logs-note">journal de MC Admin</div>
+            <div class="muted" style="font-size:12px;margin-top:3px" id="logs-note">journal de {{NAME}}</div>
           </div>
           <div class="actions">
             <select id="logs-level" aria-label="Niveau de gravité">
@@ -1699,7 +1699,7 @@ function show(v){
 document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => show(b.dataset.view));
 
 function csrf(){
-  const m = document.cookie.match(/(?:^|;\s*)mcadmin_csrf=([^;]+)/);
+  const m = document.cookie.match(/(?:^|;\s*)panel_csrf=([^;]+)/);
   return m ? decodeURIComponent(m[1]) : '';
 }
 
@@ -1851,6 +1851,9 @@ function render(){
   document.querySelectorAll('[data-backups]').forEach(el => el.textContent = S.backups);
   document.querySelectorAll('[data-reserve]').forEach(el => el.textContent = fmt(S.reserve));
   $('#eula-warn').classList.toggle('hidden', !!S.eula);
+  const cfOpt = $('#mods-source option[value=curseforge]');
+  cfOpt.disabled = !S.curseforge;
+  cfOpt.textContent = S.curseforge ? 'CurseForge' : 'CurseForge (clé à ajouter)';
   $('#disk').textContent = fmt(S.disk.free) + ' libres';
   const running = S.running;
   $('#global').className = 'pill ' + (running ? 'on' : '');
@@ -2395,11 +2398,11 @@ async function loadSettings(){
   $('#pw-form').style.display = S.sso ? 'none' : '';
   $('#pw-sso').classList.toggle('hidden', !S.sso);
   $('#notify-off').classList.toggle('hidden', S.notify_ready);
-  $('#about').textContent = 'MC Admin ' + S.version + '. Projet indépendant, ni approuvé par Mojang ou Microsoft, ni associé à eux.';
+  $('#about').textContent = '{{NAME}} ' + S.version + '. Projet indépendant, ni approuvé par Mojang ou Microsoft, ni associé à eux.';
   renderEula();
   try {
     if (S.owner) { ACC = (await api('/api/accounts')).accounts; renderAccounts(); }
-    if (S.admin) { REG = (await api('/api/regulars')).players; renderRegulars(); }
+    if (S.admin) { loadPacks(); REG = (await api('/api/regulars')).players; renderRegulars(); }
   } catch(e) { alert(e.message); }
 }
 function renderEula(){
@@ -2926,12 +2929,14 @@ function renderPacks(){
 
   const cf = P.curseforge || {};
   $('#packs-cf').innerHTML = `
-    <div class="muted small" style="margin-bottom:10px"><b>Facultative.</b> Sans clé, tout marche avec Modrinth
-      et avec les Server Packs CurseForge déposés (onglet Files du modpack → Server Pack). La clé sert
-      à chercher des mods sur CurseForge et à lire les zips d'export de profil. Elle est personnelle, gratuite sur
-      <a href="https://console.curseforge.com/" target="_blank" rel="noopener">console.curseforge.com</a>,
-      gardée sur le serveur, jamais renvoyée au navigateur.</div>
-    <span class="pill ${cf.configured ? 'on' : 'warn'}"><i class="dot"></i> ${cf.configured ? 'clé enregistrée' : 'aucune clé'}</span>
+    <p class="muted" style="margin:0 0 10px">Désactivé tant que tu n'ajoutes pas <b>ta</b> clé. Sans elle, tout marche avec Modrinth et avec
+      les Server Packs déposés. Elle sert à chercher des mods sur CurseForge et à lire les zips d'export de profil.</p>
+    ${cf.configured ? '' : `<ol style="margin:0 0 12px;padding-left:20px">
+      <li>Ouvre <a href="https://console.curseforge.com/" target="_blank" rel="noopener">console.curseforge.com</a> et crée un compte gratuit.</li>
+      <li>Dans le menu, ouvre <b>API Keys</b> et copie la clé avec le bouton de copie.</li>
+      <li>Colle-la ici. Elle est testée, puis gardée sur le serveur : personne ne pourra la relire dans cette page.</li></ol>`}
+    <span class="pill ${cf.configured ? 'on' : 'warn'}"><i class="dot"></i> ${cf.configured ? 'activé, clé enregistrée' : 'désactivé, aucune clé'}</span>
+    ${cf.from_env ? '<span class="muted small">Clé fournie par CURSEFORGE_API_KEY : elle se change dans le fichier .env.</span>' : ''}
     ${P.admin && !cf.from_env ? `
       <form class="mods-tools" id="cf-form" style="margin-top:12px">
         <input class="mods-input" type="password" id="cf-key" autocomplete="off" placeholder="Colle la clé API CurseForge">
@@ -4353,7 +4358,7 @@ function skinScene(){
   Scenes.mount(hero, id, Scenes.seedOf(S && S.running ? S.running.id : 'repos'), isDay());
 }
 function skinSet(id){
-  try { if (id === 'nuit') localStorage.removeItem('mcadmin-skin'); else localStorage.setItem('mcadmin-skin', id); } catch(e) {}
+  try { if (id === 'nuit') localStorage.removeItem('panel-skin'); else localStorage.setItem('panel-skin', id); } catch(e) {}
   document.documentElement.dataset.skin = id; if (S) render(); skinApply();
   document.querySelectorAll('.skin').forEach(b => b.setAttribute('aria-pressed', b.dataset.skinId === id));
 }

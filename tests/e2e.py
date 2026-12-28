@@ -3,7 +3,7 @@
 
 Sans Docker, dans un dossier temporaire :
     python3 tests/e2e.py --accept-eula
-Contre une installation Docker toute neuve (le code vient de « docker compose logs mc-admin ») :
+Contre une installation Docker toute neuve (le code vient de « docker compose logs panel ») :
     python3 tests/e2e.py --accept-eula --url http://localhost:8080 --code XXXX-XXXX-XXXX
 
 --accept-eula veut dire que TU acceptes la licence de Minecraft : https://aka.ms/MinecraftEULA
@@ -44,7 +44,7 @@ class Client:
 
     def __call__(self, path, body=None, csrf=True):
         headers = {"Content-Type": "application/json"}
-        token = next((c.value for c in self.jar if c.name == "mcadmin_csrf"), "")
+        token = next((c.value for c in self.jar if c.name == "panel_csrf"), "")
         if csrf and token:
             headers["X-CSRF"] = token
         req = urllib.request.Request(self.url + path, None if body is None else json.dumps(body).encode(), headers)
@@ -60,18 +60,18 @@ class Client:
 
 
 class Native:
-    """MC Admin lancé sans Docker, sur des ports à part."""
+    """le panneau lancé sans Docker, sur des ports à part."""
 
     def __init__(self, data, shift, java):
         self.log = Path(data) / "sortie.txt"
-        self.env = dict(os.environ, MCADMIN_DATA=str(Path(data) / "data"), MCADMIN_PORT=str(18080 + shift),
-                        MCADMIN_GAME_PORT=str(25965 + shift), MCADMIN_RCON_PORT=str(26965 + shift), MCADMIN_STOP_ON_EXIT="1", MCADMIN_DEFAULT_RAM_GB="2",
-                        MCADMIN_MIN_FREE_GB="1")
+        self.env = dict(os.environ, PANEL_DATA=str(Path(data) / "data"), PANEL_PORT=str(18080 + shift),
+                        PANEL_GAME_PORT=str(25965 + shift), PANEL_RCON_PORT=str(26965 + shift), PANEL_STOP_ON_EXIT="1", PANEL_DEFAULT_RAM_GB="2",
+                        PANEL_MIN_FREE_GB="1")
         self.env.setdefault("RCLONE_CONFIG", str(Path(data) / "rclone.conf"))
         if java:
             Path(java).mkdir(parents=True, exist_ok=True)
-            Path(self.env["MCADMIN_DATA"]).mkdir()
-            (Path(self.env["MCADMIN_DATA"]) / "java").symlink_to(Path(java).resolve())
+            Path(self.env["PANEL_DATA"]).mkdir()
+            (Path(self.env["PANEL_DATA"]) / "java").symlink_to(Path(java).resolve())
         self.start()
 
     def start(self):
@@ -96,7 +96,7 @@ def wait_up(url):
         except OSError:
             pass
         time.sleep(0.5)
-    raise SystemExit("MC Admin ne répond pas sur " + url)
+    raise SystemExit("le panneau ne répond pas sur " + url)
 
 
 def finished(api, limit=900):
@@ -138,7 +138,7 @@ def main():
     if not args.accept_eula:
         p.error("ajoute --accept-eula après avoir lu https://aka.ms/MinecraftEULA")
 
-    tmp, native = tempfile.mkdtemp(prefix="mcadmin-e2e-"), None
+    tmp, native = tempfile.mkdtemp(prefix="panel-e2e-"), None
     try:
         if not args.url:
             shift = 1 if args.part == "arret" else 0
@@ -151,7 +151,7 @@ def main():
         print("\n%d contrôles réussis" % len(CHECKS))
     except BaseException:
         if native:
-            print("\n--- journal de MC Admin ---\n" + native.text()[-6000:])
+            print("\n--- journal du panneau ---\n" + native.text()[-6000:])
         raise
     finally:
         if native and native.proc.poll() is None:
@@ -212,10 +212,10 @@ def run(args, native):
     if args.part == "restauration" or not native:
         do(api, "arrêt du monde", {"world": "essai", "action": "stop", "warn": 0})
         return
-    world_log = Path(native.env["MCADMIN_DATA"]) / "worlds" / "essai" / "logs" / "latest.log"
-    ok("arrêt de MC Admin sans erreur", native.stop() == 0, native.text()[-1500:])
+    world_log = Path(native.env["PANEL_DATA"]) / "worlds" / "essai" / "logs" / "latest.log"
+    ok("arrêt du panneau sans erreur", native.stop() == 0, native.text()[-1500:])
     ok("le monde a été enregistré avant l'arrêt", "All dimensions are saved" in world_log.read_text())
-    ok("aucun serveur Java oublié", not subprocess.run(["pgrep", "-f", "mcadmin-e2e-.*server.jar"], capture_output=True).stdout)
+    ok("aucun serveur Java oublié", not subprocess.run(["pgrep", "-f", "panel-e2e-.*server.jar"], capture_output=True).stdout)
     native.start()
     wait_up(args.url)
     ok("pas de nouveau code après la première installation", "Code d'installation" not in native.text())
