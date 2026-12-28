@@ -1,26 +1,30 @@
-:root{color-scheme:dark}
+@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;font-display:swap;src:url(/fonts/BricolageGrotesque.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400 600;font-display:swap;src:url(/fonts/IBMPlexSans.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#17100d;--panel:#221814;--line:#3a2a23;--ink:#fff1e3;--ink-2:#ecd9cb;--muted:#c3aa9c;--link:#ffc7a6;
+  --field:#110b09;--field-line:#7d6052;--btn:#fff1e3;--btn-ink:#2b1410;--btn-hover:#fff;--bad:#ff9fae}
+:root[data-mode=day]{color-scheme:light;--bg:#fff1e3;--panel:#fff;--line:#f3dcc9;--ink:#2b1410;--ink-2:#4a2c24;--muted:#6f5247;--link:#1f6650;
+  --field:#fff;--field-line:#a5877a;--btn:#2b1410;--btn-ink:#fff1e3;--btn-hover:#4a281e;--bad:#ab1640}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#0d1117;color:#e6edf3;
-  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{width:100%;max-width:360px;background:#151b23;border:1px solid #303b49;border-radius:14px;padding:28px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink);
+  font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}
 main.wide{max-width:460px}
-h1{font-size:18px;letter-spacing:.12em;margin:0 0 16px}
-h1 span{color:#4ade80}
+h1{display:flex;align-items:center;gap:12px;font:600 27px/1.1 "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 20px}
+h1 img{flex:none}
 p{margin:0 0 8px}
-label{display:block;font-size:14px;color:#b6c2cf;margin:16px 0 6px}
-input:not([type=checkbox]){width:100%;padding:11px 12px;border-radius:8px;border:1px solid #3d4a5a;background:#080c11;color:#e6edf3;font:inherit}
-button,.btn{display:block;width:100%;margin-top:20px;padding:12px;border-radius:8px;border:1px solid #1d7a3f;background:#14532d;
-  color:#dcfce7;font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
-button:hover,.btn:hover{background:#17653a}
+label{display:block;font-size:14px;color:var(--ink-2);margin:16px 0 6px}
+input:not([type=checkbox]){width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--field-line);background:var(--field);color:var(--ink);font:inherit}
+button,.btn{display:block;width:100%;margin-top:20px;padding:12px;border-radius:8px;border:0;background:var(--btn);
+  color:var(--btn-ink);font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+button:hover,.btn:hover{background:var(--btn-hover)}
 button:disabled{opacity:.6;cursor:progress}
-:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
-a{color:#7ee2a0}
-.btn{color:#dcfce7}
-.hint{font-size:13px;color:#9aa7b5;margin:6px 0 0}
-.check{display:flex;gap:10px;align-items:flex-start;color:#e6edf3}
-.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#22c55e}
-.err{color:#fca5a5;margin:16px 0 0}
-.or,.more{font-size:13px;color:#9aa7b5;margin:20px 0 0}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+a{color:var(--link)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--link)}
+.err{color:var(--bad);margin:16px 0 0}
+.or,.more{font-size:13px;color:var(--muted);margin:20px 0 0}
 [hidden]{display:none!important}
 code{font-size:12px;overflow-wrap:anywhere}
 @media (max-width:460px){main{padding:20px}}

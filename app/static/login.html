@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{NAME}}, connexion</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<script>
+/* même règle que l'interface : choix gardé sur l'appareil, sinon clair de 10 h à 17 h */
+(function(){ var p = 'auto', h = new Date().getHours(); try { p = localStorage.getItem('panel-mode') || p; } catch(e){}
+  document.documentElement.dataset.mode = p === 'auto' ? (h >= 10 && h < 17 ? 'day' : 'night') : p; })();
+</script>
 <link rel="stylesheet" href="/entry.css">
 </head>
 <body>
 <main>
-  <h1>{{NAME}}</h1>
+  <h1><img src="/icon.svg" alt="" width="44" height="42">{{NAME}}</h1>
   <a class="btn" id="sso" href="/oidc/login" hidden></a>
   <p class="or" id="or" hidden>ou avec un compte local</p>
   <form id="f" hidden>

@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
 <title>{{NAME}}</title>
 <style>
+  @font-face{font-family:"Bricolage Grotesque";font-weight:200 800;font-display:swap;src:url(/fonts/BricolageGrotesque.woff2) format("woff2")}
   @font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(/fonts/SpaceGrotesk.woff2) format("woff2")}
   @font-face{font-family:"IBM Plex Sans";font-weight:400 600;font-display:swap;src:url(/fonts/IBMPlexSans.woff2) format("woff2")}
   @font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(/fonts/IBMPlexMono-400.woff2) format("woff2")}
@@ -29,7 +32,7 @@
       this.apply();
     }
   };
-  try { document.documentElement.dataset.skin = localStorage.getItem('panel-skin') || 'nuit'; } catch(e){ document.documentElement.dataset.skin = 'nuit'; }
+  try { document.documentElement.dataset.skin = localStorage.getItem('panel-skin') || 'tikube'; } catch(e){ document.documentElement.dataset.skin = 'tikube'; }
   mcMode.apply();
   setInterval(function(){ mcMode.apply(); }, 60000);
 })();
@@ -57,7 +60,7 @@
   .sidebar{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto;
     background:var(--side);border-right:1px solid var(--side-line);color:var(--side-ink)}
   .brand{display:flex;align-items:center;gap:10px;padding:22px 20px 12px;font:600 17px/1.2 var(--font-h)}
-  .brand svg{width:22px;height:22px;flex:none;color:var(--brand)}
+  .brand img{width:30px;height:29px;flex:none}
   .brand em{font-style:normal;color:var(--brand)}
   .nav{padding:0 10px 12px}
   .nav-label{margin:18px 12px 6px;font-size:12.5px;color:var(--side-dim);font-weight:600}
@@ -155,8 +158,9 @@
   .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font:13px/1.4 var(--font-n);margin:14px 0 16px;
     padding-top:12px;border-top:1px solid var(--line)}
   .kv span{display:block;font:500 12px var(--font);color:var(--dim);margin-bottom:2px}
-  .w-tile{width:42px;height:42px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);position:relative;
-    border-radius:var(--tile-r);overflow:hidden;box-shadow:var(--tile-shadow)}
+  .w-tile{width:42px;height:42px;flex:none;position:relative;border-radius:var(--tile-r);overflow:hidden}
+  .w-tile svg{display:block;width:100%;height:100%}
+  .w-tile.off svg{filter:saturate(.62)}
   .w-tile img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 
   /* courbes */
@@ -392,7 +396,6 @@
     --danger:transparent; --danger-border:1px solid rgba(255,122,110,.45); --danger-ink:#ff8f84;
     --danger-hover:rgba(255,122,110,.12);
 
-    --tile-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
     --c1:#9cc7ff; --c2:#c7a6ff; --c3:#7fe0c3; --grid:#16223a;
     --seg-on:#1c2a45; --seg-on-ink:#ffffff;
     --field:#070d18; --field-ink:#e8eef8; --field-border:1px solid #26344f;
@@ -431,7 +434,6 @@
     --primary:#0b1220; --primary-border:1px solid #0b1220; --primary-ink:#ffffff; --primary-hover:#1d2b45;
     --danger:#ffffff; --danger-border:1px solid #e9aca5; --danger-ink:#c2362a; --danger-hover:#fdecea;
 
-    --tile-shadow:inset 0 0 0 1px rgba(0,0,0,.1);
     --c1:#2b6fd6; --c2:#7b55d6; --c3:#12917a; --grid:#eef1f5;
     --seg-on:#0b1220; --seg-on-ink:#ffffff;
     --field:#ffffff; --field-ink:#0b1220; --field-border:1px solid #d3dae5;
@@ -464,8 +466,8 @@
   .mode button.on{background:var(--side-on);color:var(--side-on-ink)}
   .mode-note{margin:6px 0 0;font-size:12px;color:var(--side-dim);text-align:center}
   @media(max-width:1000px){.mode{margin:0;flex:none}.mode-note{display:none}}
-/* ===== thèmes {{NAME}} (attribut data-skin sur <html>) ; « nuit » = design d'origine, inchangé ===== */
-:root[data-skin]:not([data-skin=nuit]){
+/* ===== thèmes {{NAME}} (attribut data-skin sur <html>) ; « nuit » = design d'origine, inchangé ; « tikube » = même mise en page, couleurs de la marque ===== */
+:root[data-skin]:not([data-skin=nuit],[data-skin=tikube]){
   color-scheme:dark;
   --r:0px; --r-sm:0px; --r-btn:0px; --r-hero:0px; --av-r:0px; --tile-r:0px; --bar-r:0; --heat-r:0;
   --h1-weight:400; --h2-weight:400; --hero-weight:400; --h1-track:0; --h2-track:0; --font-b:"IBM Plex Sans",system-ui,sans-serif;
@@ -490,11 +492,60 @@
   --btn-shadow:var(--bev); --primary-shadow:var(--bev); --danger-shadow:var(--bev);
   --primary:var(--acc); --primary-border:0; --primary-ink:var(--acc-ink); --primary-hover:color-mix(in srgb,var(--acc) 82%,#fff);
   --danger:color-mix(in srgb,#d2352b 34%,var(--deep)); --danger-border:0; --danger-ink:#ffc0b8; --danger-hover:color-mix(in srgb,#d2352b 52%,var(--deep));
-  --tile-shadow:none; --grid:color-mix(in srgb,var(--ink) 9%,transparent); --seg-on:var(--acc); --seg-on-ink:var(--acc-ink);
+ --grid:color-mix(in srgb,var(--ink) 9%,transparent); --seg-on:var(--acc); --seg-on-ink:var(--acc-ink);
   --field:var(--deep); --field-ink:var(--ink); --field-border:2px solid var(--edge);
   --num-bg:var(--btn); --num-ink:var(--ink); --track:var(--deep); --heat-0:var(--deep);
   --job-shadow:0 -3px 0 var(--edge); --toast:var(--ink); --toast-ink:var(--deep); --scrim:color-mix(in srgb,var(--deep) 80%,transparent);
 }
+/* Tikube, par défaut : la mise en page de « nuit », les couleurs du logo. Le rouge tomate reste au logo et au repère du menu ;
+   arrêter, retirer et les erreurs sont en carmin, toujours avec un mot, pour ne pas les confondre avec la marque. */
+:root[data-skin=tikube]{
+  --font-h:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif; --h1-track:-.02em; --h2-track:-.01em;
+  --bg:#17100d; --panel:#221814; --panel-2:#1c1310; --sunk:#110b09; --sunk-ink:#ecd9cb; --sunk-border:1px solid #3a2a23;
+  --line:#3a2a23; --ink:#fff1e3; --ink-2:#ecd9cb; --muted:#c3aa9c; --dim:#a38a7d;
+  --link:#ffc7a6; --sel:rgba(255,199,166,.28); --focus:#ffc7a6; --focus-ring:rgba(255,199,166,.22); --code:#a9d8c3;
+  --side:#120c0a; --side-line:#33241e; --side-ink:#fff1e3; --side-muted:#c3aa9c; --side-dim:#a38a7d;
+  --side-hover:#241914; --side-on:#33231c; --side-on-ink:#fff1e3; --brand:#fff1e3;
+  --card-border:1px solid #3a2a23; --inner-border:1px solid #35261f;
+  --hero-border:1px solid #3a2a23; --hero-ink:#fff1e3; --hero-muted:#f0d6c5;
+  --addr-bg:rgba(18,12,10,.86); --addr-ink:#fff1e3; --addr-border:1px solid #4a362d;
+  --ok:#6fd3a4; --ok-bg:rgba(111,211,164,.1); --ok-line:rgba(111,211,164,.35);
+  --warn:#f0c46a; --warn-bg:rgba(240,196,106,.1); --warn-line:rgba(240,196,106,.35); --warn-ink:#f3d69a;
+  --bad:#ff8fa0; --bad-bg:rgba(255,143,160,.1); --bad-line:rgba(255,143,160,.4);
+  --chip-bg:rgba(34,24,20,.88); --chip-line:#4a362d; --chip-ink:#fff1e3; --av-bg:#4a2e22; --av-ink:#ffdcc4;
+  --btn:#2b1e18; --btn-ink:#fff1e3; --btn-border:1px solid #4a362d; --btn-hover:#38271f;
+  --primary:#fff1e3; --primary-border:1px solid #fff1e3; --primary-ink:#2b1410; --primary-hover:#ffffff;
+  --danger:transparent; --danger-border:1px solid rgba(255,143,160,.5); --danger-ink:#ff9fae; --danger-hover:rgba(255,143,160,.13);
+  --c1:#ffa27c; --c2:#e6c9a8; --c3:#7cc4a6; --grid:#33241e;
+  --seg-on:#4a2e22; --seg-on-ink:#fff1e3; --field:#110b09; --field-ink:#fff1e3; --field-border:1px solid #4f3a30;
+  --num-bg:#3b2820; --num-ink:#ffdcc4; --mark:rgba(240,196,106,.35); --track:#33241e;
+  --toast:#fff1e3; --toast-ink:#2b1410; --scrim:rgba(12,7,5,.74); --heat-0:#2a1d18; --pill-hero:rgba(18,12,10,.66);
+  --sky1:#1c100d; --sky2:#64291b; --star:#ffe2cc; --sun:#fff1e3; --sun-2:#ffc7a6; --cloud:rgba(255,199,166,.12);
+  --far:#48211a; --mid:#331a15; --grass:#2f7f66; --dirt:#241410; --stone:#3c251e; --wood:#4a2a20; --leaf:#1c4d3e; --leaf-2:#246150; --glow:#ffc7a6;
+}
+:root[data-skin=tikube][data-mode=day]{
+  --bg:#fffaf5; --panel:#ffffff; --panel-2:#fff5ec; --sunk:#fff1e6; --sunk-ink:#3c211a; --sunk-border:1px solid #f0dccd;
+  --line:#f0dfd2; --ink:#2b1410; --ink-2:#4a2c24; --muted:#6f5247; --dim:#856659;
+  --link:#1f6650; --sel:rgba(31,102,80,.18); --focus:#1f6650; --focus-ring:rgba(31,102,80,.2); --code:#1f6650;
+  --side:#fff1e3; --side-line:#f3dcc9; --side-ink:#2b1410; --side-muted:#61443a; --side-dim:#7d5d50;
+  --side-hover:#ffe5d0; --side-on:#ffffff; --side-on-ink:#2b1410; --brand:#2b1410;
+  --card-border:1px solid #f0dfd2; --inner-border:1px solid #f3e4d8;
+  --hero-border:1px solid #f3cdb3; --hero-ink:#2b1410; --hero-muted:#4a281e;
+  --addr-bg:rgba(255,255,255,.93); --addr-ink:#2b1410; --addr-border:1px solid rgba(43,20,16,.12);
+  --ok:#17794a; --ok-bg:#e4f4ea; --ok-line:#a8dbbb; --warn:#875700; --warn-bg:#fff3d6; --warn-line:#efd193; --warn-ink:#6a4500;
+  --bad:#ab1640; --bad-bg:#fdeaf0; --bad-line:#eeb0c1;
+  --chip-bg:rgba(255,255,255,.92); --chip-line:rgba(43,20,16,.14); --chip-ink:#2b1410; --av-bg:#ffdcc4; --av-ink:#5a2a1c;
+  --btn:#ffffff; --btn-ink:#2b1410; --btn-border:1px solid #e6cfbf; --btn-hover:#fff1e3;
+  --primary:#2b1410; --primary-border:1px solid #2b1410; --primary-ink:#fff1e3; --primary-hover:#4a281e;
+  --danger:#ffffff; --danger-border:1px solid #e2a0b3; --danger-ink:#ab1640; --danger-hover:#fdeaf0;
+  --c1:#c4512f; --c2:#7a3b2b; --c3:#1f6650; --grid:#f6e9de;
+  --seg-on:#2b1410; --seg-on-ink:#fff1e3; --field:#ffffff; --field-ink:#2b1410; --field-border:1px solid #e0c8b8;
+  --num-bg:#2b1410; --num-ink:#fff1e3; --mark:#ffe08a; --track:#f3e2d5;
+  --toast:#2b1410; --toast-ink:#fff1e3; --scrim:rgba(43,20,16,.5); --heat-0:#f8ebe0; --pill-hero:rgba(255,255,255,.85);
+  --sky1:#ffc7a6; --sky2:#fff1e3; --star:transparent; --sun:#fff8ef; --sun-2:#ff9f80; --cloud:#fff6ec;
+  --far:#f2b797; --mid:#8fb8a4; --grass:#2f7f66; --dirt:#7a3b2b; --stone:#a3604d; --wood:#55261a; --leaf:#1f6650; --leaf-2:#2c7a62; --glow:transparent;
+}
+:root[data-skin=tikube] .nav-item.on{box-shadow:inset 3px 0 0 #e8402f}
 :root[data-skin=nether]{ --font-h:"Jacquard 12","Space Grotesk",serif; --hk:1.42;
   --bg:#1d0a0a; --panel:#2f1110; --deep:#120505; --edge:#5c211a; --ink:#ffeadd; --acc:#ff8a1f; --acc-ink:#260800; --c1:#ffab4a; --c2:#ff7f73; --c3:#5fd6c4 }
 :root[data-skin=end]{ --font-h:"Handjet","Space Grotesk",sans-serif; --h1-weight:500; --h2-weight:500; --hero-weight:500; --hk:1.25;
@@ -534,22 +585,22 @@
 :root[data-skin=abime]{ --font-h:"Handjet","Space Grotesk",sans-serif; --h1-weight:500; --h2-weight:500; --hero-weight:500; --hk:1.25;
   --bg:#0a1216; --panel:#111f25; --deep:#04090c; --edge:#1c5560; --ink:#e2fafb; --acc:#4fe3ea; --acc-ink:#01262a; --c1:#4fe3ea; --c2:#e6d9a8; --c3:#8fb8ff }
 
-html[data-skin]:not([data-skin=nuit]) :is(.hero){min-height:clamp(380px,56vh,500px)}
-html[data-skin]:not([data-skin=nuit]) .hero-t{font-size:calc(clamp(38px,5.4vw,62px)*var(--hk));line-height:1}
-html[data-skin]:not([data-skin=nuit]) .topbar h1{font-size:calc(clamp(26px,3vw,34px)*var(--hk))}
-html[data-skin]:not([data-skin=nuit]) .sec h2{font-size:calc(21px*var(--hk))}
-html[data-skin]:not([data-skin=nuit]) :is(.w-name,.modal h3,.tuto h3){font-size:calc(20px*var(--hk))}
-html[data-skin]:not([data-skin=nuit]) .brand{font-size:calc(18px*var(--hk));font-weight:400}
-html[data-skin]:not([data-skin=nuit]) .sidebar{background-image:var(--tex);background-size:96px 96px;image-rendering:pixelated;box-shadow:3px 0 0 var(--edge)}
-html[data-skin]:not([data-skin=nuit]) .kpis{background:var(--edge)}
-html[data-skin]:not([data-skin=nuit]) :is(.pill,.pchip,.chip,.nav-badge,.bar,.space-bar,.upbar){border-radius:0}
-html[data-skin]:not([data-skin=nuit]) .nav-item{box-shadow:none}
-html[data-skin]:not([data-skin=nuit]) .nav-item.on{box-shadow:var(--bev)}
-html[data-skin]:not([data-skin=nuit]) .hero-in :is(.hero-k,.hero-s){text-shadow:var(--hero-shadow-t)}
-html[data-skin]:not([data-skin=nuit]) .actions{gap:10px}
-html[data-skin]:not([data-skin=nuit]) .hero-in{max-width:min(600px,100%)}
-html[data-skin]:not([data-skin=nuit],[data-skin=cerisaie],[data-skin=plaines]) .mode,
-html[data-skin]:not([data-skin=nuit],[data-skin=cerisaie],[data-skin=plaines]) .mode-note{display:none}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(.hero){min-height:clamp(380px,56vh,500px)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .hero-t{font-size:calc(clamp(38px,5.4vw,62px)*var(--hk));line-height:1}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .topbar h1{font-size:calc(clamp(26px,3vw,34px)*var(--hk))}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .sec h2{font-size:calc(21px*var(--hk))}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(.w-name,.modal h3,.tuto h3){font-size:calc(20px*var(--hk))}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .brand{font-size:calc(18px*var(--hk));font-weight:400}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .sidebar{background-image:var(--tex);background-size:96px 96px;image-rendering:pixelated;box-shadow:3px 0 0 var(--edge)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .kpis{background:var(--edge)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(.pill,.pchip,.chip,.nav-badge,.bar,.space-bar,.upbar){border-radius:0}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .nav-item{box-shadow:none}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .nav-item.on{box-shadow:var(--bev)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .hero-in :is(.hero-k,.hero-s){text-shadow:var(--hero-shadow-t)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .actions{gap:10px}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .hero-in{max-width:min(600px,100%)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube],[data-skin=cerisaie],[data-skin=plaines]) .mode,
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube],[data-skin=cerisaie],[data-skin=plaines]) .mode-note{display:none}
 
 /* scène */
 .scene{position:absolute;inset:0;z-index:-1;overflow:hidden}
@@ -569,7 +620,7 @@ html[data-skin]:not([data-skin=nuit],[data-skin=cerisaie],[data-skin=plaines]) .
 .skin[aria-pressed=true]{outline:3px solid var(--c1);outline-offset:3px}
 @media(max-width:1000px){.skin-btn{width:auto;margin:0;flex:none}}
 @media(max-width:560px){.side-foot{flex-wrap:wrap}.skin-btn{flex:1}}
-@media(max-width:700px){html[data-skin]:not([data-skin=nuit]) .hero-in{padding-bottom:230px}}
+@media(max-width:700px){html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .hero-in{padding-bottom:230px}}
 :root[data-skin=cerisaie][data-mode=day]{ --dim:color-mix(in srgb,var(--ink) 68%,var(--panel)) }
 .modal:has(.skins) h3{font-weight:var(--h2-weight)}
 @media(max-width:560px){
@@ -580,12 +631,12 @@ html[data-skin]:not([data-skin=nuit],[data-skin=cerisaie],[data-skin=plaines]) .
 /* téléphone : le décor se fond dans le haut du bandeau au lieu de s'arrêter net */
 @media(max-width:700px){.scene canvas:first-child{-webkit-mask-image:linear-gradient(transparent,#000 90px);mask-image:linear-gradient(transparent,#000 90px)}}
 /* finitions des pages secondaires */
-html[data-skin]:not([data-skin=nuit]) :is(h1,h2,h3,h4){font-weight:var(--h2-weight)}
-html[data-skin]:not([data-skin=nuit]) :is(.pack-grid h3,#console-box h3,#mods-box h3){font-size:calc(19px*var(--hk));line-height:1.2}
-html[data-skin]:not([data-skin=nuit]) .actions{align-items:center}
-html[data-skin]:not([data-skin=nuit]) .form-grid :is(select,input:not([type=checkbox]),button){height:42px}
-html[data-skin]:not([data-skin=nuit]) :is(.tuto-search kbd,.tuto code,.tuto mark){border-radius:0}
-html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .card :is(h2,h3){font-size:calc(20px*var(--hk))!important;font-weight:var(--h2-weight)!important;line-height:1.2}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(h1,h2,h3,h4){font-weight:var(--h2-weight)}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(.pack-grid h3,#console-box h3,#mods-box h3){font-size:calc(19px*var(--hk));line-height:1.2}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .actions{align-items:center}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) .form-grid :is(select,input:not([type=checkbox]),button){height:42px}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(.tuto-search kbd,.tuto code,.tuto mark){border-radius:0}
+html[data-skin]:not([data-skin=nuit],[data-skin=tikube]) :is(#view-mods,#view-logs,#view-console) .card :is(h2,h3){font-size:calc(20px*var(--hk))!important;font-weight:var(--h2-weight)!important;line-height:1.2}
 :root[data-skin=plaines][data-mode=day]{ --side-dim:color-mix(in srgb,var(--ink) 78%,var(--deep)) }
 :root[data-skin=cerisaie][data-mode=day]{ --code:#2f6a2d }
 </style>
@@ -594,9 +645,7 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
 <div id="app">
   <aside class="sidebar">
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-        <path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/><path d="M3 7.4l9 4.6 9-4.6M12 12v9.2"/>
-      </svg>
+      <img src="/icon.svg" alt="" width="30" height="29">
       <span>{{NAME}}</span>
     </div>
     <nav class="nav">
@@ -736,7 +785,6 @@ html[data-skin]:not([data-skin=nuit]) :is(#view-mods,#view-logs,#view-console) .
           <div><div class="kpi-t">Joueurs en ligne</div><div class="kpi-v" id="m-players">-</div></div>
         </div>
       </div>
-
 
       <div class="sec hidden"><h2>Joueurs connectés</h2><span class="pill" id="players-count">-</span></div>
       <section class="card hidden" id="players"><div class="muted">Aucun monde en ligne.</div></section>
@@ -1576,8 +1624,6 @@ let view = 'dashboard';
 let jobDismissed = null;   // id de la derniere operation dont le bandeau a ete ferme
 let jobHideTimer = null;
 
-
-
 /* ---------- paysage en blocs du bandeau (couleurs données par le thème) ---------- */
 function landscape(seed){
   let h = 2166136261;
@@ -1624,25 +1670,21 @@ function landscape(seed){
   return `<svg class="land" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${o}${near}${t}</svg>`;
 }
 
-/* ---------- tuile d'un monde ---------- */
+/* ---------- tuile d'un monde : un petit cube, yeux ouverts s'il tourne, fermés sinon ---------- */
+const CUBES = [                // face, dessus, côté, yeux
+  ['#e8402f', '#ff8168', '#b3261a', '#2b1410'], ['#ffb48c', '#ffdcc4', '#dd8a62', '#2b1410'], ['#2f8468', '#6db598', '#1b5443', '#fff1e3'],
+  ['#a3604d', '#c98a76', '#743a2b', '#fff1e3'], ['#f6e3d2', '#ffffff', '#d3b79f', '#2b1410'], ['#8fc4ac', '#c3e2d3', '#5f9a80', '#2b1410'],
+];
 const worldIcon = {};          // id -> true (icône trouvée) / false (pas d'icône)
 function worldTile(w){
   let h = 2166136261;
   for (const c of String(w.id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  const pals = [
-    ['#5f8a3c', '#4e7431', '#719d49', '#41602a'],   // herbe
-    ['#7d5c3c', '#6b4d31', '#8e6c48', '#5b4029'],   // terre
-    ['#6d7072', '#5a5d5f', '#808385', '#4b4d4f'],   // pierre
-    ['#3e6c78', '#335c66', '#4d7f8c', '#2b4d56'],   // prismarine
-    ['#8c6f3c', '#9e8149', '#796130', '#614e26'],   // planches
-    ['#7a3f3f', '#683535', '#8b4b4b', '#572c2c'],   // netherrack
-  ];
-  const pal = pals[h % pals.length];
-  let cells = '';
-  for (let i = 0; i < 16; i++){
-    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
-    cells += `<i style="background:${pal[(h >>> 16) % 4]}"></i>`;
-  }
+  const [c, t, sd, eye] = CUBES[h % CUBES.length], up = !!w.running;
+  const face = up
+    ? `<ellipse cx="33" cy="60" rx="6" ry="9.5"/><ellipse cx="57" cy="60" rx="6" ry="9.5"/><path d="M37 78q8 8 16 0" fill="none" stroke="${eye}" stroke-width="5" stroke-linecap="round"/>`
+    : `<path d="M25 63q7 7 14 0M50 63q7 7 14 0" fill="none" stroke="${eye}" stroke-width="5" stroke-linecap="round"/>`;
+  const cube = `<svg viewBox="0 8 102 98"><g stroke-width="7" stroke-linejoin="round"><path d="M14 34 30 18h60L76 34z" fill="${t}" stroke="${t}"/>
+    <path d="M80 38 94 22v56L80 94z" fill="${sd}" stroke="${sd}"/></g><rect x="8" y="32" width="70" height="68" rx="13" fill="${c}"/><g fill="${eye}">${face}</g></svg>`;
   const img = worldIcon[w.id] ? `<img src="/api/world-icon?w=${encodeURIComponent(w.id)}" alt="">` : '';
   if (!(w.id in worldIcon)){
     worldIcon[w.id] = false;
@@ -1652,9 +1694,8 @@ function worldTile(w){
         if (!t.querySelector('img')) t.insertAdjacentHTML('beforeend', `<img src="${probe.src}" alt="">`); }); };
     probe.src = '/api/world-icon?w=' + encodeURIComponent(w.id);
   }
-  return `<span class="w-tile" data-w="${esc(w.id)}" aria-hidden="true">${cells}${img}</span>`;
+  return `<span class="w-tile${w.running ? '' : ' off'}" data-w="${esc(w.id)}" aria-hidden="true">${cube}${img}</span>`;
 }
-
 
 /* ---------- affichage jour / nuit ---------- */
 function modeUi(){
@@ -1869,7 +1910,7 @@ function render(){
       : '<span class="pchip">personne pour l\'instant</span>';
     $('#running').innerHTML = `
       <div class="hero">
-        ${skinNow() === 'nuit' ? landscape(running.id) : ''}
+        ${plainSkin(skinNow()) ? landscape(running.id) : ''}
         <div class="hero-in">
           <p class="hero-k"><span class="pill on"><i class="dot"></i> en ligne</span> depuis ${dur(running.uptime)}</p>
           <h2 class="hero-t">${esc(running.name)}</h2>
@@ -1888,7 +1929,7 @@ function render(){
   } else {
     $('#running').innerHTML = `
       <div class="hero idle">
-        ${skinNow() === 'nuit' ? landscape('repos') : ''}
+        ${plainSkin(skinNow()) ? landscape('repos') : ''}
         <div class="hero-in">
           <p class="hero-k"><span class="pill"><i class="dot"></i> hors ligne</span></p>
           <h2 class="hero-t">Aucun monde lancé</h2>
@@ -3583,7 +3624,6 @@ async function loadMetrics(){
   } catch(e) { /* la prochaine boucle réessaiera */ }
 }
 
-
 /* ---------- tutoriel : recherche, parcours, sommaire ---------- */
 const tutoNorm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const tutoCards = [...document.querySelectorAll('.tuto-card')];
@@ -4324,7 +4364,8 @@ const Scenes = (() => {
 
 /* ===== choix du thème : mémorisé sur l'appareil, rien n'est envoyé au serveur ===== */
 const SKINS = [
-  ['nuit', 'Nuit', 'Le design actuel, clair de 10 h à 17 h'],
+  ['tikube', '{{NAME}}', 'Les couleurs du logo, clair de 10 h à 17 h'],
+  ['nuit', 'Nuit', 'Bleu nuit, clair de 10 h à 17 h'],
   ['plaines', 'Plaines', 'Village, moulin et troupeaux, jour et nuit'],
   ['cerisaie', 'Cerisaie', 'Cerisiers en fleurs et renard, jour et nuit'],
   ['jungle', 'Jungle', 'Temple, cascade, perroquets et panda'],
@@ -4339,26 +4380,28 @@ const SKINS = [
   ['nether', 'Nether', 'Mer de lave, forteresse et ghast'],
   ['end', 'End', 'Îles du vide, cristaux et dragon'],
 ];
-const skinNow = () => document.documentElement.dataset.skin || 'nuit';
+const skinNow = () => document.documentElement.dataset.skin || 'tikube';
+const plainSkin = id => id === 'nuit' || id === 'tikube';   // paysage simple en blocs, sans décor animé
 const isDay = () => document.documentElement.dataset.mode === 'day';
 function thumb(cv, id, w, h){
-  if (id !== 'nuit') return Scenes.paint(cv, id, w, h, 4, isDay());
+  if (!plainSkin(id)) return Scenes.paint(cv, id, w, h, 4, isDay());
   const im = new Image(), st = getComputedStyle(document.documentElement); cv.width = w * 2; cv.height = h * 2;   // le paysage d'origine, en couleurs de nuit
-  const v = {sky: '#13203e', star: '#dfe8ff', sun: '#eef3fb', sun2: '#c9d3e3', cloud: '#22304f', far: '#1d2c4d', mid: '#142036', grass: '#2d5a3a', dirt: '#1c1712', stone: '#2a2724', wood: '#2a1d13', leaf: '#1b3c27', leaf2: '#22492f', glow: '#ffd27a'};
+  const v = id === 'tikube' ? {sky: '#4a2018', star: '#ffe2cc', sun: '#fff1e3', sun2: '#ffc7a6', cloud: '#5c2c21', far: '#5a2a20', mid: '#331a15', grass: '#2f7f66', dirt: '#241410', stone: '#3c251e', wood: '#6a3b2c', leaf: '#1c4d3e', leaf2: '#246150', glow: '#ffc7a6'}
+    : {sky: '#13203e', star: '#dfe8ff', sun: '#eef3fb', sun2: '#c9d3e3', cloud: '#22304f', far: '#1d2c4d', mid: '#142036', grass: '#2d5a3a', dirt: '#1c1712', stone: '#2a2724', wood: '#2a1d13', leaf: '#1b3c27', leaf2: '#22492f', glow: '#ffd27a'};
   const svg = landscape('repos').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="380" ').replace(/class="(\w+)"/g, (m, c) => v[c] ? `fill="${v[c]}"` : m);
   im.onload = () => { const r = 380 * w / h; cv.getContext('2d').drawImage(im, 1400 - r, 0, r, 380, 0, 0, w * 2, h * 2); }; im.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 function skinApply(){
   const id = skinNow(), r = document.documentElement;
-  if (id !== 'nuit') r.style.setProperty('--tex', 'url(' + Scenes.tile(id, isDay()) + ')'); else r.style.removeProperty('--tex');
+  if (!plainSkin(id)) r.style.setProperty('--tex', 'url(' + Scenes.tile(id, isDay()) + ')'); else r.style.removeProperty('--tex');
   $('#skin-name').textContent = SKINS.find(s => s[0] === id)[1]; thumb($('#skin-mini'), id, 160, 95); skinScene();
 }
 function skinScene(){
-  const id = skinNow(), hero = $('#running .hero'); if (!hero || id === 'nuit') return;
+  const id = skinNow(), hero = $('#running .hero'); if (!hero || plainSkin(id)) return;
   Scenes.mount(hero, id, Scenes.seedOf(S && S.running ? S.running.id : 'repos'), isDay());
 }
 function skinSet(id){
-  try { if (id === 'nuit') localStorage.removeItem('panel-skin'); else localStorage.setItem('panel-skin', id); } catch(e) {}
+  try { if (id === 'tikube') localStorage.removeItem('panel-skin'); else localStorage.setItem('panel-skin', id); } catch(e) {}
   document.documentElement.dataset.skin = id; if (S) render(); skinApply();
   document.querySelectorAll('.skin').forEach(b => b.setAttribute('aria-pressed', b.dataset.skinId === id));
 }

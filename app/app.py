@@ -279,6 +279,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.oidc_get(path, query)
         if path == "/favicon.ico":
             return self.send_text("", 204)
+        if path in ICONS:
+            data, kind = ICONS[path]
+            self.send_response(200)
+            self.security_headers()
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
+            return None
 
         me = self.account()
         if path.startswith("/fonts/"):
@@ -1091,6 +1101,8 @@ INDEX_PAGE = static_page("index.html")
 SETUP_PAGE = static_page("setup.html").replace("{{PASSWORD_MIN}}", str(accounts.PASSWORD_MIN))
 
 
+ICONS = {"/icon.svg": ((STATIC / "icon.svg").read_bytes(), "image/svg+xml"),
+         "/icon.png": ((STATIC / "icon.png").read_bytes(), "image/png")}
 ENTRY_CSS = (STATIC / "entry.css").read_text(encoding="utf-8")
 
 
