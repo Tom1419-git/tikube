@@ -459,6 +459,14 @@ def log_tail(w, lines=200):
         return ""
 
 
+def crash_detail(text, lines=20):
+    """Ce qui aide dans la sortie d'un serveur qui n'a pas démarré : les causes, puis la fin sans la pile Java."""
+    useful = [x for x in text.splitlines() if x.strip() and not re.match(r"\s+(at |\.\.\. \d+ more)", x)]
+    end = useful[-lines:]
+    causes = [x for x in useful[:-lines] if re.search(r"Caused by:|^\S*(Exception|Error)\b", x)]
+    return "\n".join(x[:600] for x in list(dict.fromkeys(causes))[-8:] + end)
+
+
 def log_ready(w):
     return "Done (" in log_tail(w, 120)
 
@@ -1239,15 +1247,15 @@ def start_world(wid, job):
         if time.time() - started_at > 15 and not find_java(d):
             detail = ""
             try:
-                detail = "\n".join(out_log.read_text(errors="replace").splitlines()[-20:])
+                detail = crash_detail(out_log.read_text(errors="replace"))
             except OSError:
                 pass
-            raise JobError("Le serveur n'a pas démarré.\n" + (detail or log_tail(w, 25)))
+            raise JobError("Le serveur n'a pas démarré.\n" + (detail or crash_detail(log_tail(w, 400))))
         time.sleep(2)
     if find_java(d):
         job.add("%s : le processus vit mais 'Done' n'apparaît pas encore, vérifie les logs" % w["name"])
     else:
-        why = log_tail(w, 25)
+        why = crash_detail(log_tail(w, 400))
         raise JobError("Le serveur s'est arrêté au démarrage.\n" + why)
 
 

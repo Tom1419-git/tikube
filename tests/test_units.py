@@ -207,5 +207,19 @@ class Sso(unittest.TestCase):
             oidc._https("http://sso.example.org/")
 
 
+class CrashDetail(unittest.TestCase):
+    def test_cause_kept_without_the_stack(self):
+        text = "\n".join(["Chargement", "java.util.ServiceConfigurationError: mod casse"]
+                         + ["\tat a.b(C.java:%d)" % i for i in range(40)]
+                         + ["Caused by: java.lang.IllegalStateException: la vraie raison"]
+                         + ["\tat d.e(F.java:%d)" % i for i in range(40)] + ["\t... 12 more"]
+                         + ["ligne %d" % i for i in range(25)])
+        out = eng.crash_detail(text)
+        self.assertIn("mod casse", out)
+        self.assertIn("la vraie raison", out)
+        self.assertNotIn("\tat ", out)
+        self.assertTrue(out.endswith("ligne 24"))
+
+
 if __name__ == "__main__":
     unittest.main()
