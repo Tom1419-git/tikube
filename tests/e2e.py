@@ -113,10 +113,10 @@ def finished(api, limit=900):
     raise SystemExit("opération trop longue")
 
 
-def do(api, name, body, path="/api/action", want="done"):
+def do(api, name, body, path="/api/action", want="done", limit=900):
     status, res = api(path, body)
     ok(name + " (demande acceptée)", status == 200, res)
-    state, last = finished(api)
+    state, last = finished(api, limit)
     if last.get("status") != want:
         print(json.dumps(state.get("job"), indent=1, ensure_ascii=False)[-4000:])
     ok(name, last.get("status") == want, last)
@@ -130,6 +130,7 @@ def main():
     p.add_argument("--code")
     p.add_argument("--mc", default="1.21.1")
     p.add_argument("--loader", default="vanilla")
+    p.add_argument("--upgrade", metavar="VERSION", help="essaie aussi un changement de version du monde")
     p.add_argument("--part", choices=("tout", "restauration", "arret"), default="tout",
                    help="les deux parties peuvent tourner en même temps")
     p.add_argument("--java", metavar="DOSSIER", help="garde Java ici d'un essai à l'autre (sans Docker)")
@@ -208,6 +209,9 @@ def run(args, native):
     cmd("scoreboard objectives add avant dummy")
     if args.part != "arret":
         restoring(api, friend, cmd)
+    if args.upgrade:
+        upgrading(api, args.upgrade)
+        return
     if args.hold:
         print("en attente, %d s" % args.hold, flush=True)
         time.sleep(args.hold)
@@ -231,6 +235,17 @@ def run(args, native):
     s = do(api, "monde rechargé depuis l'archive et lancé", {"world": "essai", "action": "switch", "warn": 0})
     ok("le repère est toujours là", "avant" in cmd("scoreboard objectives list")[1].get("output", ""))
     do(api, "arrêt du monde", {"world": "essai", "action": "stop", "warn": 0})
+
+
+def upgrading(api, mc):
+    s = do(api, "changement de version", {"world": "essai", "action": "upgrade", "name": "Essai neuf", "mc": mc,
+                                          "loader": "vanilla", "start_after": True, "skip": []}, limit=2400)
+    now = s["running"] or {}
+    ok("le nouveau monde tourne en " + mc, now.get("id") not in (None, "essai") and mc in now.get("loader", ""), now)
+    out = api("/api/console", {"world": now["id"], "cmd": "scoreboard objectives list"})[1].get("output", "")
+    ok("le contenu a suivi", "avant" in out, out)
+    ok("l'ancien monde est gardé", any(w["id"] == "essai" and w["exists"] for w in s["worlds"]))
+    do(api, "arrêt du monde", {"world": now["id"], "action": "stop", "warn": 0})
 
 
 def restoring(api, friend, cmd):

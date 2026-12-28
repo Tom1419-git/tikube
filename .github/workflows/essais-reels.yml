@@ -1,0 +1,105 @@
+name: Essais réels
+
+# À la main : plus longs que la CI, sur des machines jetables.
+on:
+  workflow_dispatch:
+    inputs:
+      accept_eula:
+        description: "J'accepte la licence de Minecraft (https://aka.ms/MinecraftEULA)"
+        type: boolean
+        default: false
+      modpack:
+        description: "Modpack Modrinth"
+        default: "https://modrinth.com/modpack/better-mc-forge-bmc4"
+      mods:
+        description: "Nombre de mods attendu, au moins"
+        default: "280"
+
+permissions:
+  contents: read
+
+env:
+  DEMARRER: |
+    docker compose up -d --build
+    for i in $(seq 90); do curl -fsS http://localhost:8080/healthz >/dev/null 2>&1 && break; sleep 1; done
+    echo "CODE=$(docker compose logs panel | grep -oP "Code d'installation : \K\S+" | tail -1)" >> "$GITHUB_ENV"
+
+jobs:
+  modpack:
+    name: gros modpack public
+    if: ${{ inputs.accept_eula }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -ec "$DEMARRER"
+      - run: python3 tests/real.py modpack --accept-eula --url http://localhost:8080 --code "$CODE" --source "$SOURCE" --mods "$MODS"
+        env:
+          SOURCE: ${{ inputs.modpack }}
+          MODS: ${{ inputs.mods }}
+      - if: always()
+        run: docker compose logs --tail 200
+
+  sso:
+    name: connexion unique avec Keycloak
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vrai Keycloak
+        run: |
+          docker run -d --name kc -p 8180:8080 -v "$PWD/tests/keycloak.json:/opt/keycloak/data/import/essai.json:ro" \
+            quay.io/keycloak/keycloak:26.4 start-dev --import-realm
+          for i in $(seq 120); do curl -fsS http://localhost:8180/realms/essai/.well-known/openid-configuration >/dev/null 2>&1 && exit; sleep 1; done
+          docker logs kc | tail -40; exit 1
+      - name: Connexion, rôles et refus
+        env:
+          PANEL_DATA: /tmp/tikube
+          PANEL_PORT: "18080"
+          PANEL_PUBLIC_URL: http://localhost:18080
+          PANEL_OIDC_ISSUER: http://localhost:8180/realms/essai
+          PANEL_OIDC_CLIENT_ID: tikube
+          PANEL_OIDC_CLIENT_SECRET: essai-seulement
+          PANEL_OIDC_SCOPES: openid profile email
+          PANEL_OIDC_OWNER_GROUP: mc-owners
+          PANEL_OIDC_MEMBER_GROUP: mc-members
+        run: |
+          python3 app/app.py > panneau.log 2>&1 &
+          for qui in lina:owner noe:member sacha:refus; do
+            python3 tests/real.py sso --url http://localhost:18080 --user "${qui%:*}" --password essai-seulement --role "${qui#*:}" || { cat panneau.log; exit 1; }
+          done
+
+  stockage:
+    name: sauvegardes sur un serveur SFTP, et changement de version
+    if: ${{ inputs.accept_eula }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash -ec "$DEMARRER"
+      - name: Vrai serveur SFTP, réglé avec les commandes du guide
+        run: |
+          docker run -d --name nas --network tikube_default rclone/rclone:1.76.1 serve sftp /data --addr :2022 --user essai --pass essai-seulement
+          docker compose exec -T panel rclone config create nas sftp host=nas port=2022 user=essai pass=essai-seulement --obscure > /dev/null
+          echo 'PANEL_BACKUP_REMOTE=nas:minecraft' > .env
+      - run: bash -ec "$DEMARRER"
+      - run: python3 tests/e2e.py --accept-eula --url http://localhost:8080 --code "$CODE" --mc 1.21.1 --upgrade 1.21.4
+      - name: L'archive est bien sur le serveur
+        run: |
+          docker exec nas ls -l /data/minecraft
+          docker exec nas ls /data/minecraft | grep -q 'tar.zst$'
+          test -z "$(docker compose exec -T panel ls /data/backups 2>/dev/null)"
+      - if: always()
+        run: docker compose logs --tail 200
+
+  arm:
+    name: machine ARM 64 bits
+    if: ${{ inputs.accept_eula }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: uname -m && bash -ec "$DEMARRER"
+      - run: python3 tests/e2e.py --accept-eula --url http://localhost:8080 --code "$CODE" --loader fabric
+      - if: always()
+        run: docker compose logs --tail 200

@@ -1,0 +1,18 @@
+{
+  "realm": "essai", "enabled": true, "sslRequired": "none",
+  "groups": [{"name": "mc-owners"}, {"name": "mc-members"}],
+  "clients": [{
+    "clientId": "tikube", "enabled": true, "protocol": "openid-connect", "publicClient": false,
+    "secret": "essai-seulement", "standardFlowEnabled": true, "redirectUris": ["http://localhost:18080/oidc/callback"],
+    "attributes": {"pkce.code.challenge.method": "S256"},
+    "protocolMappers": [{
+      "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+      "config": {"claim.name": "groups", "full.path": "false", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true"}
+    }]
+  }],
+  "users": [
+    {"username": "lina", "enabled": true, "email": "lina@example.org", "firstName": "Lina", "lastName": "Essai", "emailVerified": true, "groups": ["/mc-owners"], "credentials": [{"type": "password", "value": "essai-seulement"}]},
+    {"username": "noe", "enabled": true, "email": "noe@example.org", "firstName": "Noe", "lastName": "Essai", "emailVerified": true, "groups": ["/mc-members"], "credentials": [{"type": "password", "value": "essai-seulement"}]},
+    {"username": "sacha", "enabled": true, "email": "sacha@example.org", "firstName": "Sacha", "lastName": "Essai", "emailVerified": true, "credentials": [{"type": "password", "value": "essai-seulement"}]}
+  ]
+}
