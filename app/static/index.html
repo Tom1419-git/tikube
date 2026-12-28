@@ -545,6 +545,7 @@
   --sky1:#ffc7a6; --sky2:#fff1e3; --star:transparent; --sun:#fff8ef; --sun-2:#ff9f80; --cloud:#fff6ec;
   --far:#f2b797; --mid:#8fb8a4; --grass:#2f7f66; --dirt:#7a3b2b; --stone:#a3604d; --wood:#55261a; --leaf:#1f6650; --leaf-2:#2c7a62; --glow:transparent;
 }
+:root[data-skin=tikube] .mod-row.off{opacity:.86} :root[data-skin=tikube] .mod-row.off .mod-name{color:var(--muted);text-decoration:line-through}
 :root[data-skin=tikube] .nav-item.on{box-shadow:none;background-image:linear-gradient(#e8402f,#e8402f);background-size:3px 18px;background-position:0 50%;background-repeat:no-repeat}
 :root[data-skin=nether]{ --font-h:"Jacquard 12","Space Grotesk",serif; --hk:1.42;
   --bg:#1d0a0a; --panel:#2f1110; --deep:#120505; --edge:#5c211a; --ink:#ffeadd; --acc:#ff8a1f; --acc-ink:#260800; --c1:#ffab4a; --c2:#ff7f73; --c3:#5fd6c4 }
@@ -3889,7 +3890,7 @@ async function loadLogs(){
                         '&q=' + encodeURIComponent(q));
     if (d.error) throw new Error(d.error);
     $('#logs-note').textContent = d.shown + ' ligne(s) affichée(s) sur ' + d.total +
-      ' lues · service ' + d.unit;
+      ' lues';
     box.innerHTML = (d.lines || []).map(l =>
       `<div class="${lineClass(l)}">${esc(l)}</div>`).join('') || '<div class="empty">Aucune ligne ne correspond.</div>';
     box.scrollTop = box.scrollHeight;

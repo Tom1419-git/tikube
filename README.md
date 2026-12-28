@@ -1,30 +1,87 @@
-# Tikube
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banniere-fr-sombre.webp">
+  <img alt="Tikube : tes mondes Minecraft, chez toi, dans une page web. Un petit cube rouge éveillé, à côté de cinq cubes endormis." src="docs/images/banniere-fr-clair.webp">
+</picture>
 
 **[Read this in English](README.en.md)**
 
-Une page web pour créer, lancer, sauvegarder et partager tes mondes Minecraft Java, chez toi, avec Docker.
+[![Tests](https://github.com/Tom1419-git/tikube/actions/workflows/ci.yml/badge.svg)](https://github.com/Tom1419-git/tikube/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-1f6650)](LICENSE)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-e8402f)](compose.yaml)
 
-> **Projet indépendant. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
+Tikube crée, lance et sauvegarde tes mondes Minecraft Java sur ta propre machine. Tu fais tout depuis une page web, sur ordinateur ou téléphone, et tes amis peuvent avoir leur propre compte.
+
+C'est pour toi si tu veux un serveur entre amis sans retenir de commandes ni payer un hébergeur de jeux.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tableau-sombre.webp">
+  <img alt="Le tableau de bord : le monde Archipel est en ligne avec trois joueurs, au-dessus des courbes de processeur, de mémoire et de disque." src="docs/images/tableau-clair.webp">
+</picture>
+
+<sub>Mondes et joueurs inventés pour les captures.</sub>
+
+**[Installer avec ton IA](#avec-ton-ia)** · **[Installer à la main](#à-la-main)** · **[Le guide complet](docs/fr/guide.md)**
 
 ## Ce que ça fait
 
-- Crée un monde vierge (Vanilla, Fabric, Forge, NeoForge, Quilt) ou installe un modpack Modrinth ou CurseForge.
-- Télécharge tout seul la bonne version de Java et du serveur.
-- Lance un monde à la fois. Il s'arrête quand il n'y a plus personne, et un joueur connu peut le réveiller en se connectant.
-- Sauvegarde chaque semaine ou chaque jour, vérifie les archives, restaure en un clic.
-- Gère les mods, leurs mises à jour, les joueurs autorisés, la console, et prépare le pack à envoyer aux amis.
-- Donne à chacun son compte : propriétaire, administrateur ou membre.
+- **Crée un monde en quelques clics.** Vierge (Vanilla, Fabric, Forge, NeoForge, Quilt), ou depuis un modpack Modrinth ou CurseForge. La bonne version de Java s'installe toute seule.
+- **Dort quand personne ne joue.** Le monde s'arrête quand il est vide. Un joueur connu le réveille en se connectant.
+- **Sauvegarde et remet en place.** Chaque jour ou chaque semaine, avec vérification des archives et restauration depuis la page.
+- **S'occupe des mods.** Recherche, mises à jour, et le pack prêt à envoyer à tes amis.
+- **Partage les commandes, pas les clés.** Propriétaire, administrateur ou membre : chacun voit ce qui le concerne.
 
-## Avant de commencer
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/mondes-sombre.webp">
+  <img alt="La page Mondes : chaque monde a son petit cube. Celui qui tourne a les yeux ouverts, les autres dorment." src="docs/images/mondes-clair.webp">
+</picture>
 
-Il te faut :
-
-- une machine Linux 64 bits (un mini PC ou un serveur loué), avec 6 Go de mémoire et 15 Go de disque libres au moins ;
-- [Docker avec Compose](https://docs.docker.com/engine/install/) et `git`.
-
-Un modpack lourd demande plutôt 12 à 16 Go de mémoire.
+Chaque monde a son petit cube. Yeux ouverts, il tourne. Yeux fermés, il dort.
 
 ## Installer
+
+Il te faut une machine **Linux 64 bits** (un mini PC ou un serveur loué), avec au moins **6 Go de mémoire** et **15 Go de disque** libres, plus [Docker avec Compose](https://docs.docker.com/engine/install/) et `git`. Un gros modpack demande plutôt 12 à 16 Go de mémoire.
+
+### Avec ton IA
+
+Copie ce texte dans un assistant capable de lancer des commandes sur ta machine. Avec un simple chat, il te guidera et tu les lanceras toi-même.
+
+```text
+Aide-moi à installer Tikube, un panneau web pour mondes Minecraft Java, sur ma machine.
+Dépôt : https://github.com/Tom1419-git/tikube
+
+1. LIS D'ABORD, sans rien modifier : README.md, docs/fr/guide.md, compose.yaml et .env.example.
+   Suis cette documentation. Si tu ne peux pas la lire, dis-le et arrête-toi : n'invente pas de commande.
+
+2. POSE-MOI TES QUESTIONS UNE PAR UNE, en attendant ma réponse à chaque fois :
+   - la machine : système, mémoire et disque libres, et si tu y as accès ou si je lance les commandes ;
+   - Docker et Compose : déjà installés ? D'autres services tournent-ils dessus ?
+   - le dossier d'installation, et les ports 8080 (page) et 25565 (jeu) : sont-ils libres ?
+   - l'accès à la page : cette machine seulement, mon réseau, ou Internet avec un domaine et un proxy HTTPS ?
+   - des amis joueront-ils depuis l'extérieur ?
+   - la connexion : comptes simples, ou SSO OpenID Connect que j'ai déjà ?
+   - les sauvegardes : sur cette machine, ou aussi ailleurs avec rclone ?
+   Vérifie toi-même, en lecture seule, ce que tu peux.
+
+3. RÉSUME TON PLAN : commandes, fichiers créés, ports ouverts, retour en arrière.
+   Attends mon accord écrit avant toute modification.
+
+4. RÈGLES
+   - Ne touche pas à mes services existants. Si un port est pris, propose-en un autre dans .env.
+   - Avant de changer un fichier qui existe, fais-en une copie et dis-moi où elle est.
+   - N'ouvre rien sur Internet et ne change pas mon pare-feu sans me le demander à part.
+   - Ne me demande jamais un mot de passe, une clé ou le code d'installation dans cette conversation,
+     et n'affiche pas le contenu de .env. Dis-moi où les saisir moi-même : dans .env ou dans la page.
+   - N'accepte pas la licence de Minecraft à ma place.
+   - Ne lance jamais « docker compose down -v » : cette commande efface les mondes.
+
+5. VÉRIFIE À LA FIN : « docker compose ps » indique healthy et la page répond.
+   Explique-moi comment lire le code d'installation, créer mon compte et mon premier monde.
+   Termine par : comment mettre à jour, sauvegarder, arrêter et revenir en arrière.
+```
+
+### À la main
+
+**1. Télécharge et démarre.** La première fois, compte quelques minutes.
 
 ```sh
 git clone https://github.com/Tom1419-git/tikube.git
@@ -33,130 +90,64 @@ docker compose up -d --build
 docker compose logs panel
 ```
 
-La dernière commande affiche un **code d'installation**. Ouvre <http://localhost:8080> et :
+Tu dois voir, à la fin :
 
-1. recopie le code, choisis un nom et un mot de passe ;
-2. indique ton pseudo Minecraft : tu seras autorisé sur chaque nouveau monde ;
-3. lis la [licence de Minecraft (CLUF)](https://aka.ms/MinecraftEULA) et accepte-la si tu es d'accord. Personne ne le fait à ta place, et aucun monde ne démarre sans cet accord.
-
-Ensuite : **Nouveau monde**, **Monde vierge**, **Préparer**, **Créer**. Dans Minecraft, ajoute le serveur `localhost`, ou l'adresse de la machine.
-
-Le **Tutoriel** intégré à la page explique le reste.
-
-### Tikube est sur une autre machine
-
-La page n'est ouverte que sur la machine elle-même. Depuis ton ordinateur, passe par SSH, puis ouvre <http://localhost:8080> :
-
-```sh
-ssh -L 8080:localhost:8080 toi@adresse-de-la-machine
+```text
+Première installation : ouvre http://localhost:8080
+Code d'installation : XXXX-XXXX-XXXX
 ```
 
-## Accès depuis un autre appareil
+**2. Crée ton compte.** Ouvre <http://localhost:8080>, recopie le code, choisis un nom et un mot de passe, puis indique ton pseudo Minecraft. Lis la [licence de Minecraft](https://aka.ms/MinecraftEULA) et accepte-la si tu es d'accord : sans elle, aucun monde ne démarre.
 
-Copie les réglages (`cp .env.example .env`), change ce qu'il faut, puis relance `docker compose up -d`.
+**3. Crée ton premier monde.** **Nouveau monde**, **Monde vierge**, **Préparer**, **Créer**. Quand la page affiche « en ligne », ajoute le serveur `localhost` dans Minecraft.
 
-**Dans ton réseau, à la maison** : `PANEL_WEB_BIND=0.0.0.0`. La page est alors en HTTP : les mots de passe circulent en clair sur ce réseau. Docker ouvre ce port même si `ufw` le bloque.
+> [!TIP]
+> Tikube est sur une autre machine ? La page n'y est ouverte que pour elle-même. Lance `ssh -L 8080:localhost:8080 toi@adresse-de-la-machine` depuis ton ordinateur, puis ouvre <http://localhost:8080>. Dans Minecraft, utilise l'adresse de la machine.
 
-**Depuis internet** : garde `127.0.0.1` et mets un proxy HTTPS devant. Exemple avec [Caddy](https://caddyserver.com/), installé sur la même machine :
+## Sur ton téléphone, à ton goût
 
-```
-mc.example.org {
-    reverse_proxy 127.0.0.1:8080
-}
-```
+![Quatre téléphones : le tableau de bord et les mondes avec le thème Tikube, puis les thèmes Plaines et Nether.](docs/images/telephones.webp)
 
-```sh
-# .env
-PANEL_PUBLIC_URL=https://mc.example.org
-PANEL_TRUSTED_PROXIES=172.16.0.0/12
-PANEL_GAME_ADDRESS=mc.example.org
-```
+Quinze thèmes, dont treize avec un décor animé. Chacun choisit le sien sur son appareil.
 
-`PANEL_TRUSTED_PROXIES` sert à voir la vraie adresse des visiteurs. Ne la remplis que si la page n'est joignable que par le proxy.
+![Neuf des quinze thèmes : Plaines, Cerisaie, Jungle, Banquise, Océan, Nether, Caverne, Champignons et End.](docs/images/themes.webp)
 
-**Pour que tes amis jouent** : ouvre le port TCP 25565 vers cette machine sur ta box ou ton pare-feu. Les joueurs non autorisés sont refusés par la liste blanche.
+## Tous les jours
 
-## Les rôles
+| Je veux | Comment |
+|---|---|
+| Changer un réglage | `cp .env.example .env`, modifie la ligne, puis `docker compose up -d` |
+| Ouvrir la page à mon réseau ou sur Internet | [Accès depuis un autre appareil](docs/fr/guide.md#accès-depuis-un-autre-appareil) |
+| Faire jouer mes amis | Ouvre le port TCP 25565 vers la machine, puis ajoute-les dans **Joueurs** |
+| Envoyer les sauvegardes ailleurs | [Sauvegardes](docs/fr/guide.md#sauvegardes), avec rclone |
+| Utiliser CurseForge | [Ta propre clé, gratuite](docs/fr/guide.md#curseforge). Modrinth marche sans rien |
+| Me connecter avec mon SSO | [Rôles et connexion unique](docs/fr/guide.md#les-rôles) |
 
-| | Membre | Administrateur | Propriétaire |
-|---|---|---|---|
-| Voir, lancer, arrêter, sauvegarder, changer de monde | oui | oui | oui |
-| Console | quelques commandes | toutes | toutes |
-| Mondes, mods, joueurs, restauration, réglages | non | oui | oui |
-| Comptes, licence de Minecraft | non | non | oui |
-
-**Mot de passe oublié :**
-
-```sh
-docker compose exec panel python /app/app.py account password ton-nom
-```
-
-`account list`, `add`, `role` et `remove` existent aussi.
-
-**Connexion unique (facultatif)** : Authentik, Keycloak, Authelia, Pocket ID ou un autre fournisseur OpenID Connect. Remplis la partie `PANEL_OIDC_` de `.env`, avec au moins un groupe, et déclare l'adresse de retour `https://ton-adresse/oidc/callback`.
-
-## Sauvegardes
-
-Par défaut, les archives vont dans `/data/backups`, **sur le même disque** que les mondes. Elles protègent d'une erreur, pas d'une panne du disque. Pour les récupérer :
+**Copier les sauvegardes sur ton disque.** Par défaut elles sont sur la même machine que les mondes : garde aussi une copie ailleurs.
 
 ```sh
 docker compose cp panel:/data/backups ./mes-sauvegardes
 ```
 
-Pour les envoyer ailleurs (Google Drive, S3, SFTP, NAS...), Tikube utilise [rclone](https://rclone.org/docs/) :
+**Mettre à jour, arrêter.**
 
 ```sh
-docker compose exec panel rclone config
-```
-
-Crée une destination, par exemple `mon-nuage`, puis mets `PANEL_BACKUP_REMOTE=mon-nuage:minecraft` dans `.env` et relance `docker compose up -d`. Les archives déjà faites restent où elles sont. Donne à rclone un accès limité à ce seul dossier : voir « Sécurité ».
-
-Les réglages et les comptes sont dans `/data/state`. Ils ne sont pas dans les archives des mondes.
-
-## CurseForge
-
-Modrinth marche sans rien faire. **CurseForge est désactivé au départ** : il s'active avec ta propre clé, gratuite. Aucune clé n'est fournie ici.
-
-1. Ouvre [console.curseforge.com](https://console.curseforge.com/) et crée un compte.
-2. Dans le menu, ouvre **API Keys** et copie la clé.
-3. Dans l'interface : **Réglages**, **CurseForge**, colle la clé, **Enregistrer**. Elle est testée tout de suite.
-
-Tu peux aussi la mettre dans `.env` (`CURSEFORGE_API_KEY`). Si elle contient des `$`, entoure-la d'apostrophes : `CURSEFORGE_API_KEY='ta-clé'`.
-
-La clé reste sur ton serveur : elle n'est ni réaffichée dans la page, ni écrite dans les journaux. Les [conditions de CurseForge](https://support.curseforge.com/support/solutions/articles/9000207405-curse-forge-3rd-party-api-terms-and-conditions) interdisent de la partager. Quand un auteur refuse la distribution de son mod par d'autres outils, son choix est respecté et tu reçois le lien.
-
-## Mettre à jour, arrêter, désinstaller
-
-```sh
+git rev-parse --short HEAD                 # note ce numéro : c'est ta version actuelle
 git pull && docker compose up -d --build   # mettre à jour
 docker compose stop                        # arrêter (le monde est enregistré avant)
 docker compose down                        # retirer le conteneur, garder les données
 ```
 
-`docker compose down -v` efface **aussi tous les mondes et les sauvegardes locales**, sans retour possible.
+**Revenir en arrière.** Remets le numéro noté avant la mise à jour. Les mondes et les comptes restent en place.
 
-## Sécurité
+```sh
+git checkout NUMERO && docker compose up -d --build
+```
 
-Ce qui est fait :
+Pour reprendre ensuite les mises à jour : `git checkout main`.
 
-- le conteneur tourne sans être administrateur, sans aucun droit spécial, sur un système en lecture seule. Il n'a **pas accès à Docker** ni aux fichiers de ta machine ;
-- la première installation demande le code des journaux ; les mots de passe et les sessions sont stockés sous forme d'empreintes ; les essais ratés sont freinés ;
-- la clé CurseForge, les identifiants rclone, le secret SSO et le mot de passe RCON ne sont jamais renvoyés au navigateur ni écrits dans les journaux ; les adresses IP des joueurs sont masquées dans la page ;
-- le jeu, Java et les mods sont téléchargés chez leurs éditeurs et vérifiés quand une empreinte existe.
-
-Ce qui reste, et qu'il faut savoir :
-
-- **Un mod est un programme.** Il tourne dans le même conteneur que Tikube et peut lire tout `/data` : les autres mondes, l'accès rclone, la clé CurseForge, les empreintes des mots de passe. Il peut aussi joindre ton réseau. N'installe que des mods connus, et ne donne le rôle administrateur qu'à des gens de confiance.
-- Les comptes rclone doivent donc être limités au dossier des sauvegardes. Un mod malveillant pourrait effacer ces sauvegardes : pour des mondes précieux, garde une copie ailleurs.
-- Une faille de Docker ou du noyau Linux reste possible. Tiens la machine à jour.
-
-Pour signaler une faille : [SECURITY.md](SECURITY.md).
-
-## Limites
-
-- Un seul monde tourne à la fois.
-- Interface en français seulement.
-- Minecraft Java seulement. La conversion d'un monde vers une version plus ancienne utilise [Chunker](https://github.com/HiveGamesOSS/Chunker), téléchargé au besoin.
+> [!WARNING]
+> `docker compose down -v` efface **aussi tous les mondes et les sauvegardes locales**, sans retour possible.
 
 ## Un problème ?
 
@@ -164,20 +155,32 @@ Pour signaler une faille : [SECURITY.md](SECURITY.md).
 |---|---|
 | La page ne s'ouvre pas | `docker compose ps`, puis `docker compose logs panel` |
 | « port is already allocated » | Change `PANEL_WEB_PORT` ou `PANEL_GAME_PUBLIC_PORT` dans `.env` |
+| Mot de passe oublié | `docker compose exec panel python /app/app.py account password ton-nom` |
 | « Trop d'essais » | Attends dix minutes, ou relance le conteneur |
 | « You are not whitelisted » dans le jeu | Ajoute le joueur dans **Joueurs** |
 | Le monde plante au démarrage | Lis **Console**. Souvent : pas assez de mémoire, ou un mod incompatible |
 
-## Développer
+## Sécurité
 
-Python 3.11 ou plus, sans aucune dépendance. Sans Docker, il faut aussi `tar`, `zstd` et `rclone`.
+- Le conteneur tourne sans droits d'administrateur, sur un système en lecture seule. Il n'a **pas accès à Docker** ni aux fichiers de ta machine.
+- La page n'est ouverte que sur la machine elle-même, sauf si tu changes le réglage. La première installation demande le code affiché dans les journaux.
+- Mots de passe et sessions sont stockés sous forme d'empreintes. Clé CurseForge, accès rclone, secret SSO et mot de passe RCON ne sont ni renvoyés au navigateur, ni écrits dans les journaux. Les adresses IP des joueurs sont masquées dans la page.
 
-```sh
-python3 app/app.py                               # données dans ./data
-python3 -m unittest discover -s tests            # tests rapides
-python3 tests/e2e.py --accept-eula               # essai complet avec un vrai serveur Minecraft
-```
+> [!IMPORTANT]
+> **Un mod est un programme.** Il tourne dans le même conteneur que Tikube et peut lire tout `/data` : les autres mondes, l'accès rclone, la clé CurseForge, les empreintes des mots de passe. Il peut aussi joindre ton réseau et effacer des sauvegardes. N'installe que des mods connus, limite l'accès rclone au dossier des sauvegardes, et ne donne le rôle administrateur qu'à des gens de confiance.
 
-## Licence
+Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
-[MIT](LICENSE) pour ce dépôt. Il ne contient aucun fichier de Minecraft : chaque installation les télécharge chez Mojang. Le reste est détaillé dans [THIRD_PARTY.md](THIRD_PARTY.md).
+## Limites, et ce qui n'a pas été essayé
+
+- Un seul monde tourne à la fois. Minecraft Java seulement. Interface en français seulement.
+- **Essayé avec de vrais serveurs, dans Docker sur Linux x86-64 :** création, console, sauvegarde, restauration, veille et arrêt, avec Vanilla, Fabric, Forge, NeoForge et Quilt.
+- **Pas encore essayé :** une machine ARM, un très gros modpack, une vraie clé CurseForge, un vrai fournisseur SSO (seulement un simulateur), un vrai stockage en ligne, et le prompt ci-dessus avec chaque assistant.
+
+## Licence et mentions
+
+[MIT](LICENSE). Les polices et outils tiers sont listés dans [THIRD_PARTY.md](THIRD_PARTY.md).
+
+**Tikube est un projet indépendant. Il n'est ni officiel, ni approuvé par Mojang ou Microsoft, ni lié à eux.** Minecraft est une marque de Mojang Synergies AB. Ce dépôt ne contient aucun fichier du jeu : les décors sont dessinés par le code de Tikube, et chaque installation télécharge le serveur chez Mojang.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

@@ -47,6 +47,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
       - name: Installer en suivant le README
         run: |
           docker compose up -d --build
@@ -77,6 +79,22 @@ jobs:
         run: |
           docker compose stop
           test "$(docker inspect -f '{{.State.ExitCode}}' "$(docker compose ps -aq)")" = 0
+      - name: Commandes des README
+        run: |
+          compte() { docker compose exec -T panel python /app/app.py account "$@"; }
+          pret() { for i in $(seq 60); do curl -fsS "http://localhost:$1/healthz" >/dev/null 2>&1 && return; sleep 1; done; exit 1; }
+          docker compose up -d; pret 8080
+          echo essai-seulement-1 | compte add temoin member
+          echo essai-seulement-2 | compte password temoin
+          docker compose cp panel:/data/backups ./mes-sauvegardes; test -d mes-sauvegardes
+          cp .env.example .env
+          sed -i 's/^#PANEL_WEB_PORT=.*/PANEL_WEB_PORT=8090/' .env
+          docker compose up -d; pret 8090; compte list | grep temoin
+          ici=$(git rev-parse HEAD)
+          git checkout -q HEAD~1 && docker compose up -d --build; pret 8090; compte list | grep temoin
+          git checkout -q "$ici" && docker compose up -d --build; pret 8090; compte list | grep temoin
+          docker compose down
+          docker compose up -d; pret 8090; compte list | grep temoin
       - name: Journal
         if: always()
         run: docker compose logs --tail 200
