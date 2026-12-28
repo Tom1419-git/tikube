@@ -172,11 +172,16 @@ To get updates again later: `git checkout main`.
 
 To report a vulnerability: [SECURITY.md](SECURITY.md).
 
-## Limits, and what has not been tested
+## What has been tested
 
-- One world runs at a time. Minecraft Java only. French interface only.
-- **Tested with real servers, in Docker on x86-64 Linux:** creation, console, backup, restore, sleep and shutdown, with Vanilla, Fabric, Forge, NeoForge and Quilt.
-- **Not tested yet:** an ARM machine, a very large modpack, a real CurseForge key, a real SSO provider (only a simulator), real online storage, and the prompt above with each assistant.
+- **Used every day.** Tikube is the shareable version of a panel used by a real group of friends, on a rented server: modpacks with more than 200 mods, worlds of 10 to 15 GB, archives up to 35 GB sent to Google Drive, players joining from the game, single sign-on, CurseForge mods with a personal key.
+- **Rewritten for Tikube.** Single sign-on and the choice of backup storage. They were tested separately, with a real Keycloak and a real SFTP server.
+- **Tested automatically,** with real Minecraft servers: creation, console, backup, restore, sleep and shutdown with Vanilla, Fabric, Forge, NeoForge and Quilt, a version change, a 64-bit ARM machine, and starting a public modpack with 250 mods.
+- **Not tested yet:** the prompt above with each assistant, and other sign-in or storage providers.
+
+Some public modpacks are incomplete or mislabeled for servers. If the world does not start, Tikube shows the cause, often with the name of the mod. In that case, prefer the author's "Server Pack".
+
+**Limits:** one world runs at a time, Minecraft Java only, French interface only.
 
 ## License and notices
 
