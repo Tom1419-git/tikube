@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from e2e import CHECKS, PASSWORD, Client, do, finished, ok, wait_up
+from e2e import CHECKS, PASSWORD, Client, do, ok, wait_up
 
 
 def modpack(args):
