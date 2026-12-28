@@ -33,6 +33,7 @@ import taskqueue as tq
 import tasks
 import guard
 import players as roster
+import redact
 import diskwatch
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -50,7 +51,8 @@ ADMIN_GETS = {"/api/modpacks", "/api/upgrade", "/api/upgrade/mods", "/api/upgrad
 OWNER_POSTS = {"/api/accounts", "/api/eula"}
 ADMIN_ONLY = "réservé aux administrateurs"
 OWNER_ONLY = "réservé au propriétaire"
-IPV4_PORT = re.compile(r"/\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?|/\[[0-9a-fA-F:.%]+\](?::\d+)?")
+# Les adresses des joueurs et des visiteurs ne s'affichent jamais dans la page
+IP_PATHS = ("/api/console", "/api/admin/")
 
 
 def console_allowed(admin, command):
@@ -154,7 +156,9 @@ class Handler(BaseHTTPRequestHandler):
         )
 
     def send_json(self, data, status=200, cookies=None):
-        body = json.dumps(data, ensure_ascii=False).encode()
+        if status >= 400 or self.path.startswith(IP_PATHS):
+            data = redact.deep(data)
+        body = redact.secrets(json.dumps(data, ensure_ascii=False)).encode()
         self.send_response(status)
         self.security_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -337,7 +341,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/state":
             data = eng.state()
-            data["queue"] = tq.snapshot()
+            data["job"] = redact.deep(data["job"])
+            data["queue"] = redact.deep(tq.snapshot())
             data["settings"] = tq.settings()
             data["idle"] = tq.idle_info()
             data["guard"] = guard.info()
@@ -423,8 +428,6 @@ class Handler(BaseHTTPRequestHandler):
                 offset = int(query.get("offset", ["0"])[0] or 0)
                 data = eng.console_tail(w, offset)
                 data["running"] = True
-                if me["role"] == "member":      # les adresses des joueurs ne regardent pas tout le monde
-                    data["data"] = IPV4_PORT.sub("/[adresse masquée]", data["data"])
                 return self.send_json(data)
             except Exception as exc:  # noqa: BLE001
                 return self.send_json({"error": str(exc)}, 500)
@@ -1054,6 +1057,7 @@ class Handler(BaseHTTPRequestHandler):
                                 user, "monde_cree", wid, "%s %s" % (a.get("name"), a.get("version") or ""))
         if path == "/api/modpacks/cfkey":
             res = packs.set_cf_key(payload.get("key"))
+            redact.forget()
             ins.audit(user, "cle_curseforge", "", "enregistrée" if payload.get("key") else "retirée")
             return self.send_json(res)
         return self.send_json({"error": "not found"}, 404)

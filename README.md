@@ -1,4 +1,4 @@
-# MC Admin
+# Tikube
 
 **[Read this in English](README.en.md)**
 
@@ -27,8 +27,8 @@ Un modpack lourd demande plutôt 12 à 16 Go de mémoire.
 ## Installer
 
 ```sh
-git clone https://github.com/Tom1419-git/mc-admin.git
-cd mc-admin
+git clone https://github.com/Tom1419-git/tikube.git
+cd tikube
 docker compose up -d --build
 docker compose logs panel
 ```
@@ -43,7 +43,7 @@ Ensuite : **Nouveau monde**, **Monde vierge**, **Préparer**, **Créer**. Dans M
 
 Le **Tutoriel** intégré à la page explique le reste.
 
-### MC Admin est sur une autre machine
+### Tikube est sur une autre machine
 
 La page n'est ouverte que sur la machine elle-même. Depuis ton ordinateur, passe par SSH, puis ouvre <http://localhost:8080> :
 
@@ -103,7 +103,7 @@ Par défaut, les archives vont dans `/data/backups`, **sur le même disque** que
 docker compose cp panel:/data/backups ./mes-sauvegardes
 ```
 
-Pour les envoyer ailleurs (Google Drive, S3, SFTP, NAS...), MC Admin utilise [rclone](https://rclone.org/docs/) :
+Pour les envoyer ailleurs (Google Drive, S3, SFTP, NAS...), Tikube utilise [rclone](https://rclone.org/docs/) :
 
 ```sh
 docker compose exec panel rclone config
@@ -141,11 +141,12 @@ Ce qui est fait :
 
 - le conteneur tourne sans être administrateur, sans aucun droit spécial, sur un système en lecture seule. Il n'a **pas accès à Docker** ni aux fichiers de ta machine ;
 - la première installation demande le code des journaux ; les mots de passe et les sessions sont stockés sous forme d'empreintes ; les essais ratés sont freinés ;
+- la clé CurseForge, les identifiants rclone, le secret SSO et le mot de passe RCON ne sont jamais renvoyés au navigateur ni écrits dans les journaux ; les adresses IP des joueurs sont masquées dans la page ;
 - le jeu, Java et les mods sont téléchargés chez leurs éditeurs et vérifiés quand une empreinte existe.
 
 Ce qui reste, et qu'il faut savoir :
 
-- **Un mod est un programme.** Il tourne dans le même conteneur que MC Admin et peut lire tout `/data` : les autres mondes, l'accès rclone, la clé CurseForge, les empreintes des mots de passe. Il peut aussi joindre ton réseau. N'installe que des mods connus, et ne donne le rôle administrateur qu'à des gens de confiance.
+- **Un mod est un programme.** Il tourne dans le même conteneur que Tikube et peut lire tout `/data` : les autres mondes, l'accès rclone, la clé CurseForge, les empreintes des mots de passe. Il peut aussi joindre ton réseau. N'installe que des mods connus, et ne donne le rôle administrateur qu'à des gens de confiance.
 - Les comptes rclone doivent donc être limités au dossier des sauvegardes. Un mod malveillant pourrait effacer ces sauvegardes : pour des mondes précieux, garde une copie ailleurs.
 - Une faille de Docker ou du noyau Linux reste possible. Tiens la machine à jour.
 

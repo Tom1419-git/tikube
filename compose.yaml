@@ -1,4 +1,4 @@
-name: mc-admin
+name: tikube
 
 services:
   panel:

@@ -1,4 +1,4 @@
-# MC Admin
+# Tikube
 
 **[Lire en français](README.md)**
 
@@ -29,8 +29,8 @@ A heavy modpack needs more like 12 to 16 GB of memory.
 ## Install
 
 ```sh
-git clone https://github.com/Tom1419-git/mc-admin.git
-cd mc-admin
+git clone https://github.com/Tom1419-git/tikube.git
+cd tikube
 docker compose up -d --build
 docker compose logs panel
 ```
@@ -43,7 +43,7 @@ The last command shows a **setup code** ("Code d'installation"). Open <http://lo
 
 Then: **Nouveau monde** (new world), **Monde vierge** (blank world), **Préparer**, **Créer**. In Minecraft, add the server `localhost`, or the address of the machine.
 
-### MC Admin runs on another machine
+### Tikube runs on another machine
 
 The page is only open on the machine itself. From your computer, go through SSH, then open <http://localhost:8080>:
 
@@ -103,7 +103,7 @@ By default archives go to `/data/backups`, **on the same disk** as the worlds. T
 docker compose cp panel:/data/backups ./my-backups
 ```
 
-To send them elsewhere (Google Drive, S3, SFTP, NAS...), MC Admin uses [rclone](https://rclone.org/docs/):
+To send them elsewhere (Google Drive, S3, SFTP, NAS...), Tikube uses [rclone](https://rclone.org/docs/):
 
 ```sh
 docker compose exec panel rclone config
@@ -141,11 +141,12 @@ What is done:
 
 - the container is not root, has no special rights and runs on a read-only system. It has **no access to Docker** or to your machine's files;
 - the first setup needs the code from the logs; passwords and sessions are stored hashed; failed logins are slowed down;
+- the CurseForge key, rclone credentials, SSO secret and RCON password are never sent back to the browser nor written to the logs; players' IP addresses are hidden in the page;
 - the game, Java and mods are downloaded from their publishers and checked when a hash exists.
 
 What remains, and you should know:
 
-- **A mod is a program.** It runs in the same container as MC Admin and can read all of `/data`: other worlds, rclone access, the CurseForge key, password hashes. It can also reach your network. Only install well-known mods, and only give the administrator role to people you trust.
+- **A mod is a program.** It runs in the same container as Tikube and can read all of `/data`: other worlds, rclone access, the CurseForge key, password hashes. It can also reach your network. Only install well-known mods, and only give the administrator role to people you trust.
 - So limit rclone accounts to the backup folder. A malicious mod could delete those backups: for precious worlds, keep a copy elsewhere.
 - A flaw in Docker or the Linux kernel is always possible. Keep the machine up to date.
 

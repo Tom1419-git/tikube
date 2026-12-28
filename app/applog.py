@@ -5,6 +5,7 @@ import threading
 import time
 
 import config
+import redact
 
 FILE = config.LOGS / "app.log"
 MAX = 5 * 1024 ** 2
@@ -16,6 +17,7 @@ class Tee:
         self.stream, self.rest = stream, ""
 
     def write(self, text):
+        size, text = len(text), redact.secrets(text)
         self.stream.write(text)
         with _lock:
             self.rest += text
@@ -29,7 +31,7 @@ class Tee:
                         fh.writelines(stamp + x + "\n" for x in lines)
                 except OSError:
                     pass
-        return len(text)
+        return size
 
     def flush(self):
         self.stream.flush()

@@ -20,6 +20,7 @@ import urllib.request
 import config
 import insights as ins
 import mcengine as eng
+import redact
 import tasks
 
 QUEUE_FILE = eng.STATE / "queue.json"
@@ -323,6 +324,7 @@ def notify(level, text):
     """Message vers PANEL_NOTIFY_URL : Discord, Slack, ou tout service qui accepte un texte brut (ntfy...)."""
     if not config.NOTIFY_URL or level == "noise" or not settings()["notify"]:
         return
+    text = redact.ips(redact.secrets(text))
     url, body, kind = config.NOTIFY_URL, text.encode(), "text/plain; charset=utf-8"
     if "/api/webhooks/" in url:
         body, kind = json.dumps({"content": text[:1900], "allowed_mentions": {"parse": []}}).encode(), "application/json"

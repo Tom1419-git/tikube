@@ -22,6 +22,7 @@ import mcengine as eng  # noqa: E402
 import modpacks as packs  # noqa: E402
 import mods  # noqa: E402
 import oidc  # noqa: E402
+import redact  # noqa: E402
 import scheduler  # noqa: E402
 import taskqueue as tq  # noqa: E402
 
@@ -112,6 +113,35 @@ class Rules(unittest.TestCase):
         self.assertEqual(datetime.datetime.fromtimestamp(same), datetime.datetime(2025, 12, 31, 20, 10))
         day = scheduler.last_due({"backup_every": "day", "backup_day": 0, "backup_hour": 5}, now.timestamp())
         self.assertEqual(datetime.datetime.fromtimestamp(day), datetime.datetime(2026, 1, 7, 5, 10))
+
+
+class Redact(unittest.TestCase):
+    def test_player_addresses(self):
+        for line in ("[12:01:02] [Server thread/INFO]: Lina[/203.0.113.7:51234] logged in with entity id 1",
+                     "Lina[/[2001:db8:0:0:0:0:0:1]:51234] logged in", "Banned IP 203.0.113.7: Banned by an operator.",
+                     "com.mojang.authlib.GameProfile (/2001:db8::1:51234) lost connection", "connexion depuis 2001:db8::1"):
+            out = redact.ips(line)
+            self.assertIn("masquée", out)
+            self.assertNotIn("203.0.113", out)
+            self.assertNotIn("2001:db8", out)
+        for same in ("[12:01:02] [main/INFO]: prêt", "mod-1.20.1-2.3.4.5.jar chargé", "Starting Minecraft server on 0.0.0.0:25565",
+                     "minecraft:overworld", "neoforge-21.1.1.2", "Position: 10.5, 64.0, -3.2"):
+            self.assertEqual(redact.ips(same), same)
+
+    def test_known_secrets(self):
+        eng.ensure_dirs()
+        rcon = eng.secret_for("essai")["rcon"]
+        conf = Path(config.RCLONE_CONFIG)
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        conf.write_text('[nuage]\ntype = drive\nclient_secret = secret-client-1\n'
+                        'token = {"access_token":"jeton-acces-1","refresh_token":"jeton-suite-1","expiry":"2026"}\n')
+        self.addCleanup(conf.unlink)
+        with unittest.mock.patch.dict(os.environ, CURSEFORGE_API_KEY='$2a$10$cle"bizarre'):
+            redact.forget()
+            text = "erreur %s secret-client-1 jeton-acces-1 jeton-suite-1 type drive" % rcon
+            self.assertEqual(redact.secrets(text), "erreur [masqué] [masqué] [masqué] [masqué] type drive")
+            self.assertNotIn("bizarre", redact.secrets(json.dumps({"error": 'x $2a$10$cle"bizarre'})))
+        redact.forget()
 
 
 class CurseForge(unittest.TestCase):

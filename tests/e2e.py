@@ -198,6 +198,10 @@ def run(args, native):
     def cmd(text, who=api):
         return who("/api/console", {"world": "essai", "cmd": text})
     ok("console : list", "players online" in cmd("list")[1].get("output", ""), cmd("list"))
+    cmd("say Lina[/203.0.113.7:51234] logged in")
+    time.sleep(1)
+    text = api("/api/console?world=essai")[1].get("data", "")
+    ok("adresses des joueurs masquées, même pour le propriétaire", "adresse masquée" in text and "203.0.113" not in text)
     ok("membre : console limitée", cmd("list", friend)[0] == 200 and cmd("op essai", friend)[0] == 403)
 
     # -- sauvegarde et restauration -------------------------------------------- #

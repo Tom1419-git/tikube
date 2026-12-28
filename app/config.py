@@ -1,4 +1,4 @@
-"""Réglages de MC Admin, tous lus dans les variables d'environnement (voir .env.example).
+"""Réglages de Tikube, tous lus dans les variables d'environnement (voir .env.example).
 
 Aucun réglage n'est obligatoire. Toutes les données vivent sous PANEL_DATA : c'est le seul dossier où l'application écrit.
 """
@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 # Le nom affiché partout. compose.yaml et les README l'écrivent aussi.
-NAME = "MC Admin"
+NAME = "Tikube"
 VERSION = "1.0.0"
 UA = NAME.lower().replace(" ", "-") + "/" + VERSION
 
@@ -79,7 +79,8 @@ STOP_ON_EXIT = _bool("PANEL_STOP_ON_EXIT")
 # -- sauvegardes ----------------------------------------------------------- #
 REMOTE = _text("PANEL_BACKUP_REMOTE", str(LOCAL_BACKUPS)).rstrip("/")
 REMOTE_IS_LOCAL = REMOTE.startswith("/")
-REMOTE_LABEL = "le dossier " + REMOTE if REMOTE_IS_LOCAL else REMOTE
+# une destination rclone peut contenir des options (« :sftp,pass=... ») : seul son nom est montré
+REMOTE_LABEL = "le dossier " + REMOTE if REMOTE_IS_LOCAL else REMOTE.split(",")[0]
 RCLONE_CONFIG = _text("RCLONE_CONFIG", str(DATA / "rclone" / "rclone.conf"))
 
 # -- divers ---------------------------------------------------------------- #

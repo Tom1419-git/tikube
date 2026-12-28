@@ -1,6 +1,6 @@
 # Éléments tiers
 
-MC Admin est un projet indépendant. Minecraft est une marque de Mojang Synergies AB.
+Tikube est un projet indépendant. Minecraft est une marque de Mojang Synergies AB.
 
 ## Inclus dans ce dépôt
 
