@@ -175,7 +175,7 @@ Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
 - **Utilisé au quotidien.** Tikube est la version à partager d'un panneau qui sert à un vrai groupe d'amis, sur un serveur loué : modpacks de plus de 200 mods, mondes de 10 à 15 Go, archives jusqu'à 35 Go envoyées vers Google Drive, joueurs connectés depuis le jeu, connexion unique, mods CurseForge avec une clé personnelle.
 - **Réécrit pour Tikube.** La connexion unique et le choix du stockage des sauvegardes. Ils ont été essayés à part, avec un vrai Keycloak et un vrai serveur SFTP.
-- **Essayé automatiquement,** avec de vrais serveurs Minecraft : création, console, sauvegarde, restauration, veille et arrêt avec Vanilla, Fabric, Forge, NeoForge et Quilt, un changement de version, une machine ARM 64 bits, et le démarrage d'un modpack public de 250 mods.
+- **Essayé automatiquement,** avec de vrais serveurs Minecraft : création, console, sauvegarde, restauration, veille et arrêt avec Vanilla, Fabric, Forge, NeoForge et Quilt, un changement de version, une machine ARM 64 bits, et un modpack public de 250 mods.
 - **Pas encore essayé :** le prompt ci-dessus avec chaque assistant, et les autres fournisseurs de connexion ou de stockage.
 
 Certains modpacks publics sont incomplets ou mal étiquetés pour un serveur. Si le monde ne démarre pas, Tikube affiche la cause, souvent avec le nom du mod. Préfère alors le « Server Pack » de l'auteur.
