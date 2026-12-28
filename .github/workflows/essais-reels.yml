@@ -10,10 +10,10 @@ on:
         default: false
       modpack:
         description: "Modpack Modrinth"
-        default: "https://modrinth.com/modpack/better-mc-forge-bmc4"
+        default: "https://modrinth.com/modpack/better-mc-neoforge-bmc5"
       mods:
         description: "Nombre de mods attendu, au moins"
-        default: "280"
+        default: "230"
 
 permissions:
   contents: read

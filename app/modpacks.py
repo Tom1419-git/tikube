@@ -71,7 +71,7 @@ CLIENT_ONLY_IDS = {
     "watermedia", "waterframes_client", "zume", "controlling", "searchables", "blur",
     "mousetweaks", "itemphysiclite", "chat_heads", "chatheads", "betterpingdisplay",
     "loadingscreen", "immediatelyfast", "enhancedvisuals", "seamless_loading_screen",
-    "missingmodschecker",
+    "missingmodschecker", "bettergrass", "distraction_free_recipes",
 }
 
 LOADER_LABEL = {"forge": "Forge", "neoforge": "NeoForge", "fabric": "Fabric",
