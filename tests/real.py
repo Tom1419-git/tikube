@@ -36,7 +36,7 @@ def modpack(args):
     print("     %d mods actifs, monde de %.1f Go" % (on, s["running"]["size"] / 2 ** 30))
     ok("au moins %d mods actifs" % args.mods, on >= args.mods, on)
     ok("console : list", "players online" in api("/api/console", {"world": "gros", "cmd": "list"})[1].get("output", ""))
-    do(api, "sauvegarde", {"world": "gros", "action": "backup-full"}, limit=1800)
+    do(api, "sauvegarde", {"world": "gros", "action": "backup"}, limit=1800)
     item = api("/api/backups?world=gros")[1]["backups"][0]
     print("     archive de %.2f Go" % (item["size"] / 2 ** 30))
     do(api, "restauration et relance", {"world": "gros", "action": "restore", "archive": item["name"], "warn": 0,
