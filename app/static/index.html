@@ -520,8 +520,8 @@
   --seg-on:#4a2e22; --seg-on-ink:#fff1e3; --field:#110b09; --field-ink:#fff1e3; --field-border:1px solid #4f3a30;
   --num-bg:#3b2820; --num-ink:#ffdcc4; --mark:rgba(240,196,106,.35); --track:#33241e;
   --toast:#fff1e3; --toast-ink:#2b1410; --scrim:rgba(12,7,5,.74); --heat-0:#2a1d18; --pill-hero:rgba(18,12,10,.66);
-  --sky1:#1c100d; --sky2:#64291b; --star:#ffe2cc; --sun:#fff1e3; --sun-2:#ffc7a6; --cloud:rgba(255,199,166,.12);
-  --far:#48211a; --mid:#331a15; --grass:#2f7f66; --dirt:#241410; --stone:#3c251e; --wood:#4a2a20; --leaf:#1c4d3e; --leaf-2:#246150; --glow:#ffc7a6;
+  --sky1:#140e0c; --sky2:#4b2c20; --star:#ffe2cc; --sun:#fff1e3; --sun-2:#ffc7a6; --cloud:rgba(255,199,166,.12);
+  --far:#3d2820; --mid:#2c1d18; --grass:#2f7f66; --dirt:#241410; --stone:#3c251e; --wood:#4a2a20; --leaf:#1c4d3e; --leaf-2:#246150; --glow:#ffc7a6;
 }
 :root[data-skin=tikube][data-mode=day]{
   --bg:#fffaf5; --panel:#ffffff; --panel-2:#fff5ec; --sunk:#fff1e6; --sunk-ink:#3c211a; --sunk-border:1px solid #f0dccd;
@@ -545,7 +545,7 @@
   --sky1:#ffc7a6; --sky2:#fff1e3; --star:transparent; --sun:#fff8ef; --sun-2:#ff9f80; --cloud:#fff6ec;
   --far:#f2b797; --mid:#8fb8a4; --grass:#2f7f66; --dirt:#7a3b2b; --stone:#a3604d; --wood:#55261a; --leaf:#1f6650; --leaf-2:#2c7a62; --glow:transparent;
 }
-:root[data-skin=tikube] .nav-item.on{box-shadow:inset 3px 0 0 #e8402f}
+:root[data-skin=tikube] .nav-item.on{box-shadow:none;background-image:linear-gradient(#e8402f,#e8402f);background-size:3px 18px;background-position:0 50%;background-repeat:no-repeat}
 :root[data-skin=nether]{ --font-h:"Jacquard 12","Space Grotesk",serif; --hk:1.42;
   --bg:#1d0a0a; --panel:#2f1110; --deep:#120505; --edge:#5c211a; --ink:#ffeadd; --acc:#ff8a1f; --acc-ink:#260800; --c1:#ffab4a; --c2:#ff7f73; --c3:#5fd6c4 }
 :root[data-skin=end]{ --font-h:"Handjet","Space Grotesk",sans-serif; --h1-weight:500; --h2-weight:500; --hero-weight:500; --hk:1.25;
@@ -1672,14 +1672,13 @@ function landscape(seed){
 
 /* ---------- tuile d'un monde : un petit cube, yeux ouverts s'il tourne, fermés sinon ---------- */
 const CUBES = [                // face, dessus, côté, yeux
-  ['#e8402f', '#ff8168', '#b3261a', '#2b1410'], ['#ffb48c', '#ffdcc4', '#dd8a62', '#2b1410'], ['#2f8468', '#6db598', '#1b5443', '#fff1e3'],
-  ['#a3604d', '#c98a76', '#743a2b', '#fff1e3'], ['#f6e3d2', '#ffffff', '#d3b79f', '#2b1410'], ['#8fc4ac', '#c3e2d3', '#5f9a80', '#2b1410'],
+  ['#e8402f', '#ff8168', '#b3261a', '#2b1410'], ['#ffb48c', '#ffdcc4', '#c06a42', '#2b1410'], ['#2f8468', '#6db598', '#1b5443', '#fff1e3'],
+  ['#a3604d', '#c98a76', '#743a2b', '#fff1e3'], ['#f6e3d2', '#ffffff', '#a88468', '#2b1410'], ['#8fc4ac', '#c3e2d3', '#4f8a70', '#2b1410'],
 ];
 const worldIcon = {};          // id -> true (icône trouvée) / false (pas d'icône)
 function worldTile(w){
-  let h = 2166136261;
-  for (const c of String(w.id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  const [c, t, sd, eye] = CUBES[h % CUBES.length], up = !!w.running;
+  const n = S ? S.worlds.findIndex(x => x.id === w.id) : 0;     // une couleur par monde, dans l'ordre de la liste
+  const [c, t, sd, eye] = CUBES[Math.max(0, n) % CUBES.length], up = !!w.running;
   const face = up
     ? `<ellipse cx="33" cy="60" rx="6" ry="9.5"/><ellipse cx="57" cy="60" rx="6" ry="9.5"/><path d="M37 78q8 8 16 0" fill="none" stroke="${eye}" stroke-width="5" stroke-linecap="round"/>`
     : `<path d="M25 63q7 7 14 0M50 63q7 7 14 0" fill="none" stroke="${eye}" stroke-width="5" stroke-linecap="round"/>`;
@@ -4386,7 +4385,7 @@ const isDay = () => document.documentElement.dataset.mode === 'day';
 function thumb(cv, id, w, h){
   if (!plainSkin(id)) return Scenes.paint(cv, id, w, h, 4, isDay());
   const im = new Image(), st = getComputedStyle(document.documentElement); cv.width = w * 2; cv.height = h * 2;   // le paysage d'origine, en couleurs de nuit
-  const v = id === 'tikube' ? {sky: '#4a2018', star: '#ffe2cc', sun: '#fff1e3', sun2: '#ffc7a6', cloud: '#5c2c21', far: '#5a2a20', mid: '#331a15', grass: '#2f7f66', dirt: '#241410', stone: '#3c251e', wood: '#6a3b2c', leaf: '#1c4d3e', leaf2: '#246150', glow: '#ffc7a6'}
+  const v = id === 'tikube' ? {sky: '#3f261d', star: '#ffe2cc', sun: '#fff1e3', sun2: '#ffc7a6', cloud: '#54362b', far: '#4d3227', mid: '#2c1d18', grass: '#2f7f66', dirt: '#241410', stone: '#3c251e', wood: '#6a3b2c', leaf: '#1c4d3e', leaf2: '#246150', glow: '#ffc7a6'}
     : {sky: '#13203e', star: '#dfe8ff', sun: '#eef3fb', sun2: '#c9d3e3', cloud: '#22304f', far: '#1d2c4d', mid: '#142036', grass: '#2d5a3a', dirt: '#1c1712', stone: '#2a2724', wood: '#2a1d13', leaf: '#1b3c27', leaf2: '#22492f', glow: '#ffd27a'};
   const svg = landscape('repos').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="380" ').replace(/class="(\w+)"/g, (m, c) => v[c] ? `fill="${v[c]}"` : m);
   im.onload = () => { const r = 380 * w / h; cv.getContext('2d').drawImage(im, 1400 - r, 0, r, 380, 0, 0, w * 2, h * 2); }; im.src = 'data:image/svg+xml,' + encodeURIComponent(svg);

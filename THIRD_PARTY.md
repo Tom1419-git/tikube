@@ -4,7 +4,7 @@ Tikube est un projet indépendant. Minecraft est une marque de Mojang Synergies 
 
 ## Inclus dans ce dépôt
 
-- Polices de `app/static/fonts` : DotGothic16, Handjet, IBM Plex Mono, IBM Plex Sans, Jacquard 12, Jersey 15, Pixelify Sans, Space Grotesk. Licence SIL Open Font License 1.1 : [licenses/OFL-fonts.txt](licenses/OFL-fonts.txt).
+- Polices de `app/static/fonts` : Bricolage Grotesque, DotGothic16, Handjet, IBM Plex Mono, IBM Plex Sans, Jacquard 12, Jersey 15, Pixelify Sans, Space Grotesk. Licence SIL Open Font License 1.1 : [licenses/OFL-fonts.txt](licenses/OFL-fonts.txt).
 
 ## Ajoutés à l'image Docker quand tu la construis
 
