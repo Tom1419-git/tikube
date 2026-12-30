@@ -5,6 +5,8 @@
 
 **[Read this in English](README.en.md)**
 
+[Page du projet](https://mayoraz-net.ch/autres-projets/tikube/) · [Démo en ligne, données inventées](https://mayoraz-net.ch/demos/tikube/)
+
 [![Tests](https://github.com/Tom1419-git/tikube/actions/workflows/ci.yml/badge.svg)](https://github.com/Tom1419-git/tikube/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1f6650)](LICENSE)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-e8402f)](compose.yaml)
