@@ -11,7 +11,7 @@
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-1f6650)](LICENSE)
 [![Docker Compose](https://img.shields.io/badge/Docker-Compose-e8402f)](compose.yaml)
 
-Tikube crée, lance et sauvegarde tes mondes Minecraft Java sur ta propre machine. Tu fais tout depuis une page web, sur ordinateur ou téléphone, et tes amis peuvent avoir leur propre compte.
+Tikube est un **panneau web en français pour héberger un serveur Minecraft Java chez soi**, avec Docker : il crée, lance et sauvegarde tes mondes sur ta propre machine. Tu fais tout depuis une page web, sur ordinateur ou téléphone, et tes amis peuvent avoir leur propre compte.
 
 C'est pour toi si tu veux un serveur entre amis sans retenir de commandes ni payer un hébergeur de jeux.
 
@@ -161,6 +161,13 @@ Pour reprendre ensuite les mises à jour : `git checkout main`.
 | « Trop d'essais » | Attends dix minutes, ou relance le conteneur |
 | « You are not whitelisted » dans le jeu | Ajoute le joueur dans **Joueurs** |
 | Le monde plante au démarrage | Lis **Console**. Souvent : pas assez de mémoire, ou un mod incompatible |
+
+## Et par rapport à d'autres ?
+
+- **[Minepanel](https://github.com/ketbome/minepanel)** est plus complet : plusieurs serveurs à la fois, Java et Bedrock, plusieurs langues. Il pilote Docker pour créer ses serveurs. Tikube fait moins, un seul monde à la fois, mais tient dans un conteneur qui n'a pas accès à Docker.
+- **Crafty Controller** et **Pterodactyl** sont des panneaux établis, à préférer si plusieurs serveurs doivent tourner en même temps.
+
+<sub>D'après leur documentation publique, relue en janvier 2027.</sub>
 
 ## Sécurité
 
